@@ -1,0 +1,22 @@
+kernel=candidate compiler=16.1.0 MPFR=4.2.2
+magnitudes completed 134217728/2147483648
+magnitudes completed 268435456/2147483648
+magnitudes completed 402653184/2147483648
+magnitudes completed 536870912/2147483648
+magnitudes completed 671088640/2147483648
+magnitudes completed 805306368/2147483648
+magnitudes completed 939524096/2147483648
+magnitudes completed 1073741824/2147483648
+magnitudes completed 1207959552/2147483648
+magnitudes completed 1342177280/2147483648
+magnitudes completed 1476395008/2147483648
+magnitudes completed 1610612736/2147483648
+magnitudes completed 1744830464/2147483648
+magnitudes completed 1879048192/2147483648
+magnitudes completed 2013265920/2147483648
+magnitudes completed 2147483648/2147483648
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=4.203
