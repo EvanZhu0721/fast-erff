@@ -11,4 +11,4 @@
 
 上游 `perf.sh erff` 在原生 Arm 的 `[-4.16, 4.16]` 分布上测得延迟 **1.143×**、吞吐 **1.339×**。Windows 旧验收门槛要求每项中位加速 ≥ 1.05× 且 p10 > 1.00×。本版严格构建通过 **3/6** 轮，原编译选项通过 **9/12** 轮。[上游测速输出](evidence/portable/arm64.log) · [逐轮成绩](evidence/portable/windows.log)
 
-四模式各穷举全部 2³² 个 FP32 位型，Windows 与原生 Arm 对基线均为 **0 返回位差异**。Windows 独立真值检查为 **0 错误**。Arm 全域 `errno` 差异为 **0**，异常标志有 **2 处**差异，均为基线在向外舍入时多置下溢；候选符合上游的舍入后下溢规则。静态数值表占 **1,728 B**。[Arm 边界输出](evidence/portable/arm64.log) · [Windows 全域计数](evidence/portable/windows.log)
+四模式各穷举全部 2³² 个 FP32 位型，Windows 与原生 Arm 对基线均为 **0 返回位差异**。Windows 上游原版 MPFR 穷举检查器同时开启 `errno` 和 `inexact`，四种模式均返回 **all ok**。Arm 全域 `errno` 差异为 **0**。异常标志有 **2 处**差异，均为基线在向外舍入时多置下溢。候选符合上游的舍入后下溢规则。静态数值表占 **1,728 B**。[上游穷举输出](evidence/portable/upstream-exhaustive.log) · [Arm 边界输出](evidence/portable/arm64.log) · [Windows 全域计数](evidence/portable/windows.log)

@@ -1,0 +1,29 @@
+CORE-MATH official check_exhaustive.c / b464d7d0280f4c5091b8d2fff80b6cb03ab1d37f
+Windows x64 / Ryzen 9 9950X / UCRT64 GCC 16.1.0 / MPFR 4.2.2
+Unmodified checker and erff_mpfr.c. Exported candidate defines cr_erff.
+Four concurrent processes; OMP_NUM_THREADS=8 per mode.
+Compiler commands below assume the upstream tree is the current directory and the output directory exists.
+
+erf=src/binary32/erf
+support=src/binary32/support
+flags="-O3 -march=native -ffp-contract=off -frounding-math -fsignaling-nans -DCORE_MATH_SUPPORT_ERRNO -DCORE_MATH_CHECK_INEXACT -I$erf -I$support"
+gcc $flags -fopenmp -c $support/check_exhaustive.c -o check.o
+gcc $flags -c $erf/erff_mpfr.c -o reference.o
+gcc $flags -c $erf/erff.c -o erff.o
+gcc -fopenmp check.o reference.o erff.o -lmpfr -lgmp -lm -o check_exhaustive.exe
+
+$ ./check_exhaustive.exe --rndn
+all ok
+exit=0 elapsed_seconds=729.0
+
+$ ./check_exhaustive.exe --rndz
+all ok
+exit=0 elapsed_seconds=907.0
+
+$ ./check_exhaustive.exe --rndu
+all ok
+exit=0 elapsed_seconds=904.2
+
+$ ./check_exhaustive.exe --rndd
+all ok
+exit=0 elapsed_seconds=912.9
