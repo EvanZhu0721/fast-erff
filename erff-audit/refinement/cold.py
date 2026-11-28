@@ -25,15 +25,15 @@ def main():
     before = subprocess.check_output(["git", "show", "erff-paired-fma:fast_erff.c"],
                                      cwd=root, encoding="utf-8")
     after = (root / "fast_erff.c").read_text(encoding="utf-8")
-    for name, source, definition in (
-        ("before", before, "float refine(float x, double initial) {"),
-        ("after", after, "float refine_tail(float x) {"),
+    for name, source, definition, probe_result in (
+        ("before", before, "float refine(float x, double initial) {", "x"),
+        ("after", after, "float refine_tail(uint32_t bits) {", "(FloatBits){.bits = bits}.value"),
     ):
         if source.count(definition) != 1:
             raise ValueError(f"{name}: expected exactly one refinement definition")
         # At 2 <= |x| < 4 the actual result is within [-1,1]. Returning x
         # here makes entry to the real refinement function visible to the scan.
-        probe = source.replace(definition, definition + "\n    return x;")
+        probe = source.replace(definition, definition + f"\n    return {probe_result};")
         for target, code in ((name, source), (name + "-probe", probe)):
             (build / (target + ".c")).write_text(code, encoding="utf-8")
             subprocess.run([toolbin / "gcc.exe", *flags, "-shared", target + ".c",

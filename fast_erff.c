@@ -95,7 +95,8 @@ static inline double tail_pair(int i, double t, double t8) {
 #if defined(__GNUC__)
 __attribute__((noinline))
 #endif
-static float refine_tail(float x) {
+static float refine_tail(uint32_t bits) {
+    float x = (FloatBits){.bits = bits}.value;
     double t = (double)fabsf(x) - 3.0;
     double t2 = t * t;
     double t4 = t2 * t2;
@@ -130,20 +131,22 @@ float fast_erff(float x) {
         if (mag != 0x7f800000u) return x + x;
         return unit;
     }
-    uint32_t slice = mag >> 20;
-    const double *p = segment[(slice > 0x3f0 ? slice : 0x3f0) - 0x3f0];
+    // Eight mantissa bins per octave from 1/2 upward. Smaller inputs use row zero.
+    uint32_t row = (mag - 0x3f000000u) >> 20;
+    const double *p = segment[row & -(uint32_t)(mag >= 0x3f000000u)];
     double z = (double)x;
     double t = z * z;
     double s = t * t;
 
     // Group terms under factors x and x^5, both independent of the table lookup.
     double t4 = s * s;
+    double z5 = s * z;
     double even = fma(t4, fma(t, p[6], p[4]), fma(t, p[2], p[0]));
     double odd = fma(t4, fma(t, p[7], p[5]), fma(t, p[3], p[1]));
-    DoubleBits result = {.value = fma(s * z, odd, even * z)};
+    DoubleBits result = {.value = fma(z5, odd, even * z)};
     // Only the [2, 4) magnitude range needs extra precision near a rounding boundary.
     uint32_t near_boundary = ((uint32_t)result.bits + 32768u) & 0xfffffffu;
     if (near_boundary < 65536u && mag >= 0x40000000u)
-        return refine_tail(x);
+        return refine_tail(bits);
     return (float)result.value;
 }

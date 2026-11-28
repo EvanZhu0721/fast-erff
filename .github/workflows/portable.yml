@@ -32,6 +32,19 @@ jobs:
         run: |
           gcc -std=c11 -O3 -march=native -frounding-math -fno-fast-math -ffp-contract=on -fsignaling-nans -fopenmp erff-audit/native_compare.c fast_erff.c baseline/erff.c -lm -o native_bench
           ./native_bench --bench
+      - name: Paired timings against the previous portable kernel
+        if: matrix.mode == 'RN' && github.event_name == 'push'
+        env:
+          PREVIOUS: ${{ github.event.before }}
+        run: |
+          git fetch -q --depth=1 origin "$PREVIOUS"
+          git show "$PREVIOUS:fast_erff.c" > previous.c
+          flags="-std=c11 -O3 -march=native -frounding-math -fno-fast-math -ffp-contract=on -fsignaling-nans -fopenmp"
+          gcc $flags -Dfast_erff=cr_erff -c previous.c -o previous.o
+          gcc $flags erff-audit/native_compare.c fast_erff.c previous.o -lm -o previous_bench
+          for round in 1 2 3 4 5 6; do
+            ./previous_bench --bench
+          done
       - name: All FP32 inputs, return bits, exceptions and errno
         run: OMP_NUM_THREADS=$(nproc) ./native_compare ${{ matrix.mode }}
 
