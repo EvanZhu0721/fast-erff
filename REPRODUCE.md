@@ -1,8 +1,12 @@
 # 复现
 
+当前可移植 C 内核的上游补丁生成、Arm 原生复测及两处下溢差异见 [CORE-MATH 移植记录](UPSTREAM.md)。Windows 的 `final` 和 `stock` 命令亦适用于当前分支。
+
+## erff-refined 历史版本
+
 原始测试环境为 AMD Ryzen 9 9950X、Windows x64、MSYS2 UCRT64 GCC 16.1.0 和 MPFR 4.2.2。完整克隆本仓库，以便审计脚本能读取历史标签。从仓库根目录运行以下命令。构建使用位于 `C:/msys64/ucrt64/bin` 的 GCC、G++ 和 binutils，以及 UCRT64 的 MPFR 和 GMP。系数复算另外需要 Python 和 mpmath。
 
-## 验真与测速
+### 验真与测速
 
 ```powershell
 python erff-audit/run.py final
@@ -15,7 +19,7 @@ python erff-audit/run.py stock
 
 两种内核分别编译为 DLL，测速循环通过同一间接调用点执行。计时线程固定在逻辑 CPU 4，关闭 FTZ 和 DAZ。每组 4,080 个输入，循环 32 遍。延迟用前一次返回值生成下一次的输入，吞吐从数组独立读取输入。每轮分别统计两侧各自的周期中位数和逐对计算的加速比中位数。README 对六轮的这三个统计量分别取中位数。[逐轮原始输出](erff-audit/refinement/performance.log)
 
-## 系数与机器码
+### 系数与机器码
 
 ```powershell
 python erff-audit/refinement/coefficients.py
@@ -32,7 +36,7 @@ python erff-audit/refinement/cold.py
 
 确认批次的目标文件节表和反汇编均已存档。[CORE-MATH 节表](evidence/strict/coremath.sections) · [fast_erff 节表](evidence/strict/candidate.sections) · [CORE-MATH 反汇编](evidence/strict/coremath.asm) · [fast_erff 反汇编](evidence/strict/candidate.asm)
 
-## 来源与版本
+### 来源与版本
 
 基线为 Alexei Sibidanov 的 CORE-MATH `cr_erff`，固定于上游提交 `b464d7d0280f4c5091b8d2fff80b6cb03ab1d37f`。源码文件头保留了作者和许可声明。`fast_erff` 的设计参考过 CORE-MATH 的区间处理，主表和尾部细化多项式独立构造，系数可按上面的命令复算。[上游基线](https://gitlab.inria.fr/core-math/core-math/-/blob/b464d7d0280f4c5091b8d2fff80b6cb03ab1d37f/src/binary32/erf/erff.c) · [归档基线](baseline/erff.c)
 

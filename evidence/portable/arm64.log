@@ -1,0 +1,52 @@
+GitHub Actions https://github.com/EvanZhu0721/fast-erff/actions/runs/46164810931
+ubuntu-24.04-arm / Neoverse-N2 / GCC 13.3.0
+Each native comparison used -ffp-contract=off and CORE_MATH_SUPPORT_ERRNO. The paired benchmark used -ffp-contract=on with default errno.
+
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+bench clock=CLOCK_MONOTONIC unit=ns/call mode=RN pinned_cpu=0 inputs=4080 laps=32 alternating_pairs=21
+bench distribution=uniform[-4,4) metric=latency baseline_ns=13.1191 candidate_ns=10.4897 speedup=1.2511 p10=1.2460 p90=1.2580
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=6.1519 candidate_ns=3.6958 speedup=1.6640 p10=1.6538 p90=1.6703
+bench distribution=all-finite-exp metric=latency baseline_ns=9.0822 candidate_ns=5.5666 speedup=1.6341 p10=1.6157 p90=1.6528
+bench distribution=all-finite-exp metric=throughput baseline_ns=5.5494 candidate_ns=3.7126 speedup=1.5048 p10=1.4644 p90=1.5375
+boundary mode=RN x=00716fe2 fast=00800000/18/34 core=00800000/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RN x=80716fe2 fast=80800000/18/34 core=80800000/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RN shard=0/1 checked=4294967296 bits_diff=0 flags_diff=0 errno_diff=0 allowed_core_uf=0 candidate_wrong=0 baseline_unexpected=0 errors=0
+
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+boundary mode=RZ x=00716fe2 fast=007fffff/18/34 core=007fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RZ x=80716fe2 fast=807fffff/18/34 core=807fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RZ shard=0/1 checked=4294967296 bits_diff=0 flags_diff=0 errno_diff=0 allowed_core_uf=0 candidate_wrong=0 baseline_unexpected=0 errors=0
+
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+boundary mode=RU x=00716fe2 fast=00800000/10/33 core=00800000/18/33 expected_flags=10 expected_errno=33 allowed_core_uf=1
+boundary mode=RU x=80716fe2 fast=807fffff/18/34 core=807fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RU shard=0/1 checked=4294967296 bits_diff=0 flags_diff=1 errno_diff=0 allowed_core_uf=1 candidate_wrong=0 baseline_unexpected=0 errors=0
+
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+boundary mode=RD x=00716fe2 fast=007fffff/18/34 core=007fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RD x=80716fe2 fast=80800000/10/33 core=80800000/18/33 expected_flags=10 expected_errno=33 allowed_core_uf=1
+result mode=RD shard=0/1 checked=4294967296 bits_diff=0 flags_diff=1 errno_diff=0 allowed_core_uf=1 candidate_wrong=0 baseline_unexpected=0 errors=0
+
+Official perf.sh: 20 trials per kernel and metric, upstream erff distribution [-4.16,4.16].
+Values following each heading: kernel first, system libm second. Each is the upstream minimum.
+
+cr_erff throughput (kernel first, system libm second; Arm scaled counter units/call)
+4.984
+16.858
+cr_erff latency (kernel first, system libm second; Arm scaled counter units/call)
+12.583
+27.656
+candidate throughput (kernel first, system libm second; Arm scaled counter units/call)
+3.721
+16.855
+candidate latency (kernel first, system libm second; Arm scaled counter units/call)
+11.013
+27.649
+upstream MPFR sample mode=0 calls=66750 passed
+upstream MPFR sample mode=1 calls=66750 passed
+upstream MPFR sample mode=2 calls=66750 passed
+upstream MPFR sample mode=3 calls=66750 passed
+upstream MPFR sample mode=0 calls=66750 passed
+upstream MPFR sample mode=1 calls=66750 passed
+upstream MPFR sample mode=2 calls=66750 passed
+upstream MPFR sample mode=3 calls=66750 passed
