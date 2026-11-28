@@ -1,0 +1,82 @@
+name: Portable erff
+on:
+  push:
+    branches: [codex/portable-erff]
+    paths: ['fast_erff.c', 'baseline/erff.c', 'erff-audit/native_compare.c', 'erff-audit/upstream_cases.c', 'erff-audit/export_upstream.py', '.github/workflows/portable.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UPSTREAM: b464d7d0280f4c5091b8d2fff80b6cb03ab1d37f
+
+jobs:
+  arm:
+    name: Native AArch64 / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [RN, RZ, RU, RD]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for this CPU
+        run: |
+          uname -m | grep -x aarch64
+          lscpu
+          gcc --version
+          gcc -std=c11 -O3 -march=native -frounding-math -fno-fast-math -ffp-contract=off -fsignaling-nans -fopenmp -DCORE_MATH_SUPPORT_ERRNO erff-audit/native_compare.c fast_erff.c baseline/erff.c -lm -o native_compare
+      - name: Paired timings, default errno configuration
+        if: matrix.mode == 'RN'
+        run: |
+          gcc -std=c11 -O3 -march=native -frounding-math -fno-fast-math -ffp-contract=on -fsignaling-nans -fopenmp erff-audit/native_compare.c fast_erff.c baseline/erff.c -lm -o native_bench
+          ./native_bench --bench
+      - name: All FP32 inputs, return bits, exceptions and errno
+        run: OMP_NUM_THREADS=$(nproc) ./native_compare ${{ matrix.mode }}
+
+  upstream:
+    name: Upstream checker and timings / AArch64
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the pinned upstream source and MPFR
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libmpfr-dev
+          git init -q upstream
+          git -C upstream fetch -q --depth 1 https://gitlab.inria.fr/core-math/core-math.git "$UPSTREAM"
+          git -C upstream checkout -q FETCH_HEAD
+          cmp baseline/erff.c upstream/src/binary32/erf/erff.c
+      - name: Time both kernels with the upstream benchmark
+        env:
+          CORE_MATH_PERF_MODE: rdtsc
+          CORE_MATH_QUIET: 1
+          PERF_COUNT: 50000
+          PERF_REPEAT: 200
+        run: |
+          cd upstream
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          for kernel in cr_erff candidate; do
+            if [ "$kernel" = candidate ]; then
+              python3 ../erff-audit/export_upstream.py src/binary32/erf/erff.c
+            fi
+            for metric in throughput latency; do
+              export PERF_ARGS=""
+              if [ "$metric" = latency ]; then export PERF_ARGS=--latency; fi
+              echo "$kernel $metric (kernel first, system libm second; Arm scaled counter units/call)"
+              taskset -c "$cpu" ./perf.sh erff
+            done
+          done
+      - name: Upstream MPFR checks with errno and inexact
+        run: |
+          erf=upstream/src/binary32/erf
+          support=upstream/src/binary32/support
+          for contraction in on off; do
+            flags="-std=c11 -O3 -march=native -frounding-math -fsignaling-nans -ffp-contract=$contraction -DCORE_MATH_SUPPORT_ERRNO -DCORE_MATH_CHECK_INEXACT"
+            gcc $flags -Werror -Wdouble-promotion -Wshadow -c "$erf/erff.c" -o kernel.o
+            gcc $flags -I"$erf" -I"$support" erff-audit/upstream_cases.c "$erf/erff_mpfr.c" kernel.o -lmpfr -lgmp -lm -o upstream_cases
+            ./upstream_cases
+          done
+          cd upstream
+          EXTRA_CFLAGS="-ffp-contract=off -DCORE_MATH_SUPPORT_ERRNO -DCORE_MATH_CHECK_INEXACT" ./check.sh --dry --exhaustive erff

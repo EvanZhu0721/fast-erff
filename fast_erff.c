@@ -1,6 +1,36 @@
-#include <immintrin.h>
-#include <stdint.h>
+/*
+ * Copyright (c) 2026 EvanZhu0721
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 
+// Scalar erf for IEEE 754 binary32, evaluated in binary64.
+// Range handling was informed by CORE-MATH's cr_erff (Alexei Sibidanov).
+#include <math.h>
+#include <stdint.h>
+#ifdef CORE_MATH_SUPPORT_ERRNO
+#include <errno.h>
+#endif
+
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
+#endif
 #pragma STDC FENV_ACCESS ON
 
 typedef union { float value; uint32_t bits; } FloatBits;
@@ -10,8 +40,11 @@ typedef union { double value; uint64_t bits; } DoubleBits;
 // The first row covers [0, 9/16). It fixes the constant at 2/sqrt(pi)
 // and interpolates the remaining quotient in x^2. Subsequent rows use
 // eight mantissa bins per octave and interpolate erf(x)/x directly.
-// In memory, the powers are ordered 0, 2, 1, 3, 4, 6, 5, 7 for paired FMAs.
-static const double __attribute__((aligned(64))) segment[][8] = {
+// In memory, the powers are ordered 0, 2, 1, 3, 4, 6, 5, 7.
+#if __STDC_VERSION__ >= 201112L
+_Alignas(64)
+#endif
+static const double segment[][8] = {
     {0x1.20dd750429b6dp+0, 0x1.ce2f219f0b0efp-4, -0x1.812746b0375e1p-2, -0x1.b82ce21bdb1c2p-6, 0x1.565b83b976c74p-8, 0x1.f69720e4c3775p-14, -0x1.c018e399221ccp-11, -0x1.bb8cdba9474e2p-17},
     {0x1.20dd7502e3614p+0, 0x1.ce2f0f67d6eb6p-4, -0x1.8127463baada2p-2, -0x1.b82b41e84d98ep-6, 0x1.56446da07229dp-8, 0x1.e606b90996532p-14, -0x1.be7e96ae1483ap-11, -0x1.6ee2a32054005p-17},
     {0x1.20dd74fe37fd4p+0, 0x1.ce2ee89bb310fp-4, -0x1.812744f3186a0p-2, -0x1.b828b4c6d7a05p-6, 0x1.562a98223f51ap-8, 0x1.ddaf649f37fc4p-14, -0x1.bd43e1deb6b04p-11, -0x1.5691205ad5772p-17},
@@ -39,8 +72,8 @@ static const double __attribute__((aligned(64))) segment[][8] = {
 };
 
 // Chebyshev interpolation of erfc(t + 3) on -1 <= t <= 1.
-// Four lanes accumulate independent pairs of terms of this one polynomial.
-static const double __attribute__((aligned(32))) tail[24] = {
+// Each block of eight stores the even powers first, then the odd powers.
+static const double tail[24] = {
     0x1.729df6503422ap-16, 0x1.b60d5e974caf0p-12, 0x1.11c85b1e91118p-10, 0x1.82f235b016b32p-11,
     -0x1.2408e9ba32a09p-13, -0x1.9db74b1d29715p-11, -0x1.0a7b55461da8fp-10, -0x1.998b47e2c5604p-12,
     0x1.1aa5e241dd670p-13, -0x1.05ff3a60424c3p-16, -0x1.96c636b0c7784p-19, 0x1.e5e16f5f7448cp-22,
@@ -48,57 +81,66 @@ static const double __attribute__((aligned(32))) tail[24] = {
     0x1.42d55e2e9bd0ep-27, -0x1.9d7d1134db6d6p-28, 0x1.085c3ac2307eap-31, -0x1.46569f254422ep-37,
     0x1.052dd99b60a72p-26, 0x1.04421687095cap-32, -0x1.af36bc3bd8594p-34, 0.0
 };
+#if __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(segment) + sizeof(tail) <= 2048, "erff table budget exceeded");
+#endif
 
-static __attribute__((noinline)) float refine_tail(float x) {
-    uint32_t bits = (FloatBits){.value = x}.bits;
-    uint32_t mag = bits & 0x7fffffffu;
-    double a = (FloatBits){.bits = mag}.value;
-    double t = a - 3.0;
+static inline double tail_pair(int i, double t, double t8) {
+    double q0 = fma(t, tail[i + 4], tail[i]);
+    double q1 = fma(t, tail[i + 12], tail[i + 8]);
+    double q2 = fma(t, tail[i + 20], tail[i + 16]);
+    return fma(t8, fma(t8, q2, q1), q0);
+}
+
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+static float refine_tail(float x) {
+    double t = (double)fabsf(x) - 3.0;
     double t2 = t * t;
     double t4 = t2 * t2;
     double t8 = t4 * t4;
-    __m256d z = _mm256_set1_pd(t);
-    __m256d q0 = _mm256_fmadd_pd(z, _mm256_load_pd(tail + 4), _mm256_load_pd(tail));
-    __m256d q1 = _mm256_fmadd_pd(z, _mm256_load_pd(tail + 12), _mm256_load_pd(tail + 8));
-    __m256d q2 = _mm256_fmadd_pd(z, _mm256_load_pd(tail + 20), _mm256_load_pd(tail + 16));
-    __m256d powers8 = _mm256_set1_pd(t8);
-    __m256d upper = _mm256_fmadd_pd(powers8, q2, q1);
-    __m256d pair = _mm256_fmadd_pd(powers8, upper, q0);
-    __m128d halves = _mm_fmadd_pd(_mm_set1_pd(t4), _mm256_extractf128_pd(pair, 1),
-                                  _mm256_castpd256_pd128(pair));
-    double q = __builtin_fma(t2, _mm_cvtsd_f64(_mm_unpackhi_pd(halves, halves)),
-                             _mm_cvtsd_f64(halves));
-    DoubleBits y = {.value = 1.0 - q};
-    y.bits |= (uint64_t)(bits & 0x80000000u) << 32;
-    return (float)y.value;
+    double low = fma(t4, tail_pair(2, t, t8), tail_pair(0, t, t8));
+    double high = fma(t4, tail_pair(3, t, t8), tail_pair(1, t, t8));
+    double q = fma(t2, high, low);
+    return (float)copysign(1.0 - q, (double)x);
 }
 
 float fast_erff(float x) {
     uint32_t bits = (FloatBits){.value = x}.bits;
     uint32_t mag = bits & 0x7fffffffu;
     // The linear term suffices for |x| < 2^-26, including subnormals.
-    if (mag < 0x32800000u) return (float)((double)x * 0x1.20dd750429b6dp+0);
+    if (mag < 0x32800000u) {
+        // At the last tiny input, rounding away from zero reaches the normal
+        // range before the exponent limit is applied. Raise only inexact there,
+        // including on machines that detect tininess before rounding.
+        if (mag == 0x00716fe2u) {
+            float unit = copysignf(1.0f, x);
+            if (fabsf(unit + x) > 1.0f) return copysignf(0x1p-126f, x);
+        }
+#ifdef CORE_MATH_SUPPORT_ERRNO
+        if (mag != 0 && mag <= 0x00716fe2u) errno = ERANGE;
+#endif
+        return (float)((double)x * 0x1.20dd750429b6dp+0);
+    }
     if (mag >= 0x40800000u) {
-        float unit = __builtin_copysignf(1.0f, x);
+        float unit = copysignf(1.0f, x);
         // Round the signed interior value ±(1 - 2^-26) in a single operation.
-        if (mag < 0x7f800000u) return __builtin_fmaf(unit, -0x1p-26f, unit);
+        if (mag < 0x7f800000u) return fmaf(unit, -0x1p-26f, unit);
         if (mag != 0x7f800000u) return x + x;
         return unit;
     }
     uint32_t slice = mag >> 20;
     const double *p = segment[(slice > 0x3f0 ? slice : 0x3f0) - 0x3f0];
-    double t = (double)x * x;
+    double z = (double)x;
+    double t = z * z;
     double s = t * t;
 
-    // Each lane evaluates terms of one scalar polynomial. Apply x and x^5
-    // to the two lanes separately, so x^5 can be formed during the table lookup.
-    __m128d low = _mm_fmadd_pd(_mm_set1_pd(t), _mm_load_pd(p + 2), _mm_load_pd(p));
-    __m128d high = _mm_fmadd_pd(_mm_set1_pd(t), _mm_load_pd(p + 6), _mm_load_pd(p + 4));
-    __m128d pair = _mm_fmadd_pd(_mm_set1_pd(s * s), high, low);
-    double even = _mm_cvtsd_f64(pair);
-    double odd = _mm_cvtsd_f64(_mm_unpackhi_pd(pair, pair));
-    DoubleBits result = {.value = __builtin_fma(s * x, odd, even * x)};
+    // Group terms under factors x and x^5, both independent of the table lookup.
+    double t4 = s * s;
+    double even = fma(t4, fma(t, p[6], p[4]), fma(t, p[2], p[0]));
+    double odd = fma(t4, fma(t, p[7], p[5]), fma(t, p[3], p[1]));
+    DoubleBits result = {.value = fma(s * z, odd, even * z)};
     // Only the [2, 4) magnitude range needs extra precision near a rounding boundary.
     uint32_t near_boundary = ((uint32_t)result.bits + 32768u) & 0xfffffffu;
     if (near_boundary < 65536u && mag >= 0x40000000u)
