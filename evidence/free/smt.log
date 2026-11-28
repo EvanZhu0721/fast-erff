@@ -1,0 +1,39 @@
+Controlled SMT experiment on Windows x64, Ryzen 9 9950X. GetLogicalProcessorInformationEx(RelationProcessorCore) returned core mask 0x30 for logical CPU 4.
+The strict locked verifier ran on logical CPU 4 in all 12 processes.
+The treatment adds one normal-priority thread bound to sibling CPU 5, repeatedly calling the updated DLL on the same finite core inputs. Idle condition means no added load.
+All conditions use the same already-built verifier and DLLs. In each of six pairs, treatment order alternates. Values below are copied from the core-throughput row, in TSC ticks/call.
+
+1 control bench uniform[-4,4)  throughput base    8.450 cand    7.248 paired speedup 1.1671x [p10 1.1553x, p90 1.1873x] PASS
+1 load bench uniform[-4,4)  throughput base   13.828 cand   13.526 paired speedup 1.0204x [p10 1.0177x, p90 1.0278x] MISS
+2 load bench uniform[-4,4)  throughput base   13.797 cand   13.566 paired speedup 1.0137x [p10 0.9917x, p90 1.0336x] MISS
+2 control bench uniform[-4,4)  throughput base    8.422 cand    7.224 paired speedup 1.1659x [p10 1.1590x, p90 1.1773x] PASS
+3 control bench uniform[-4,4)  throughput base    8.462 cand    7.233 paired speedup 1.1675x [p10 1.1607x, p90 1.1787x] PASS
+3 load bench uniform[-4,4)  throughput base   13.553 cand   13.362 paired speedup 1.0151x [p10 0.9928x, p90 1.0378x] MISS
+4 load bench uniform[-4,4)  throughput base   13.689 cand   13.407 paired speedup 1.0201x [p10 1.0057x, p90 1.0301x] MISS
+4 control bench uniform[-4,4)  throughput base    8.435 cand    7.239 paired speedup 1.1646x [p10 1.1542x, p90 1.1694x] PASS
+5 control bench uniform[-4,4)  throughput base    8.458 cand    7.232 paired speedup 1.1703x [p10 1.1686x, p90 1.1939x] PASS
+5 load bench uniform[-4,4)  throughput base   13.757 cand   13.759 paired speedup 1.0030x [p10 0.9938x, p90 1.0084x] MISS
+6 load bench uniform[-4,4)  throughput base   13.698 cand   13.449 paired speedup 1.0209x [p10 1.0046x, p90 1.0317x] MISS
+6 control bench uniform[-4,4)  throughput base    8.443 cand    7.234 paired speedup 1.1671x [p10 1.1452x, p90 1.2777x] PASS
+control process medians: [8.4465, 7.2335, 1.1671, 1.1572] (baseline, candidate, paired ratio, paired p10)
+load process medians: [13.7275, 13.4875, 1.0176, 0.9992] (baseline, candidate, paired ratio, paired p10)
+
+Worker used for the load condition (place in build/free-main):
+
+// Background load for an SMT contention diagnostic.
+#define main locked_verifier_main
+#include "../../verify_erff.cpp"
+#undef main
+int main() {
+    if (!SetThreadAffinityMask(GetCurrentThread(), DWORD_PTR{1} << 5)) return 2;
+    auto fn = verify::load("build/candidate.dll","fast_erff");
+    auto xs = erff_bench::inputs(false);
+    volatile float output;
+    std::puts("ready");
+    std::fflush(stdout);
+    for (;;) for (float x : xs) output = fn(x);
+}
+
+Build with the same verifier dependencies:
+  g++ -O3 -fno-fast-math -mfma -frounding-math -std=c++20 build/free-main/sibling.cpp -lmpfr -lgmp -o build/free-main/sibling.exe
+Run the worker from a directory containing build/candidate.dll. After its ready line, wait 100 ms, run the strict verifier with the bench argument, and stop the worker after the verifier exits. Give the verifier HIGH_PRIORITY_CLASS in both conditions. In the control condition wait the same 100 ms with no worker.

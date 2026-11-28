@@ -1,0 +1,27 @@
+Candidate 43d60cd83b2958737c6a2087fc20829636b8ce89
+CORE-MATH b464d7d0280f4c5091b8d2fff80b6cb03ab1d37f
+Windows x64 / gcc.exe (Rev3, Built by MSYS2 project) 16.1.0 / MPFR 4.2.2
+Unmodified upstream check_exhaustive.c and erff_mpfr.c; candidate exported as cr_erff.
+Compile and run from build/core-math-upstream, using the UCRT64 bin directory on PATH.
+Four concurrent processes, OMP_NUM_THREADS=8 per process, BelowNormal priority.
+
+$ gcc -O3 -march=native -ffp-contract=off -frounding-math -fsignaling-nans -DCORE_MATH_SUPPORT_ERRNO -DCORE_MATH_CHECK_INEXACT -Isrc/binary32/erf -Isrc/binary32/support -fopenmp -c src/binary32/support/check_exhaustive.c -o ../official-free/check.o
+$ gcc -O3 -march=native -ffp-contract=off -frounding-math -fsignaling-nans -DCORE_MATH_SUPPORT_ERRNO -DCORE_MATH_CHECK_INEXACT -Isrc/binary32/erf -Isrc/binary32/support -c src/binary32/erf/erff_mpfr.c -o ../official-free/reference.o
+$ gcc -O3 -march=native -ffp-contract=off -frounding-math -fsignaling-nans -DCORE_MATH_SUPPORT_ERRNO -DCORE_MATH_CHECK_INEXACT -Isrc/binary32/erf -Isrc/binary32/support -c src/binary32/erf/erff.c -o ../official-free/erff.o
+$ gcc -fopenmp ../official-free/check.o ../official-free/reference.o ../official-free/erff.o -lmpfr -lgmp -lm -o ../official-free/check_exhaustive.exe
+
+$ ../official-free/check_exhaustive.exe --rndn
+all ok
+exit=0 elapsed_seconds=891.2
+
+$ ../official-free/check_exhaustive.exe --rndz
+all ok
+exit=0 elapsed_seconds=894.9
+
+$ ../official-free/check_exhaustive.exe --rndu
+all ok
+exit=0 elapsed_seconds=823.6
+
+$ ../official-free/check_exhaustive.exe --rndd
+all ok
+exit=0 elapsed_seconds=821.2

@@ -1,0 +1,97 @@
+GitHub Actions https://github.com/EvanZhu0721/fast-erff/actions/runs/46170417533
+Candidate 43d60cd83b2958737c6a2087fc20829636b8ce89
+Previous portable kernel dcbd4525ad4ab0c23a436ea4cd217a2f09f33416
+Upstream CORE-MATH b464d7d0280f4c5091b8d2fff80b6cb03ab1d37f
+ubuntu-24.04-arm / Neoverse-N2 / GCC 13.3.0
+
+Native full-domain comparisons against pinned CORE-MATH with -ffp-contract=off and CORE_MATH_SUPPORT_ERRNO.
+boundary mode=RN x=00716fe2 fast=00800000/18/34 core=00800000/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RN x=80716fe2 fast=80800000/18/34 core=80800000/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RN shard=0/1 checked=4294967296 bits_diff=0 flags_diff=0 errno_diff=0 allowed_core_uf=0 candidate_wrong=0 baseline_unexpected=0 errors=0
+boundary mode=RZ x=00716fe2 fast=007fffff/18/34 core=007fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RZ x=80716fe2 fast=807fffff/18/34 core=807fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RZ shard=0/1 checked=4294967296 bits_diff=0 flags_diff=0 errno_diff=0 allowed_core_uf=0 candidate_wrong=0 baseline_unexpected=0 errors=0
+boundary mode=RU x=00716fe2 fast=00800000/10/33 core=00800000/18/33 expected_flags=10 expected_errno=33 allowed_core_uf=1
+boundary mode=RU x=80716fe2 fast=807fffff/18/34 core=807fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RU shard=0/1 checked=4294967296 bits_diff=0 flags_diff=1 errno_diff=0 allowed_core_uf=1 candidate_wrong=0 baseline_unexpected=0 errors=0
+boundary mode=RD x=00716fe2 fast=007fffff/18/34 core=007fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RD x=80716fe2 fast=80800000/10/33 core=80800000/18/33 expected_flags=10 expected_errno=33 allowed_core_uf=1
+result mode=RD shard=0/1 checked=4294967296 bits_diff=0 flags_diff=1 errno_diff=0 allowed_core_uf=1 candidate_wrong=0 baseline_unexpected=0 errors=0
+
+Paired comparisons with -ffp-contract=on and default errno configuration.
+baseline_ns and candidate_ns are separate medians. speedup is the median of 21 paired baseline/candidate ratios.
+bench clock=CLOCK_MONOTONIC unit=ns/call mode=RN pinned_cpu=0 inputs=4080 laps=32 alternating_pairs=21
+
+Pinned upstream CORE-MATH vs candidate
+bench distribution=uniform[-4,4) metric=latency baseline_ns=13.1333 candidate_ns=10.0693 speedup=1.3056 p10=1.2950 p90=1.3129
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=6.1594 candidate_ns=3.6824 speedup=1.6751 p10=1.6633 p90=1.6831
+bench distribution=all-finite-exp metric=latency baseline_ns=9.0844 candidate_ns=5.4421 speedup=1.6707 p10=1.6421 p90=1.6865
+bench distribution=all-finite-exp metric=throughput baseline_ns=5.5325 candidate_ns=3.2203 speedup=1.7156 p10=1.6921 p90=1.7713
+
+Previous portable kernel vs candidate, round 1/6
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.4925 candidate_ns=10.0587 speedup=1.0434 p10=1.0395 p90=1.0512
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6913 candidate_ns=3.6819 speedup=1.0054 p10=0.9975 p90=1.0075
+bench distribution=all-finite-exp metric=latency baseline_ns=5.6047 candidate_ns=5.5879 speedup=1.0272 p10=0.9658 p90=1.0391
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.4076 candidate_ns=3.3153 speedup=1.0470 p10=0.9465 p90=1.0924
+
+Previous portable kernel vs candidate, round 2/6
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.4891 candidate_ns=10.0639 speedup=1.0421 p10=1.0399 p90=1.0485
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6952 candidate_ns=3.6794 speedup=1.0055 p10=0.9990 p90=1.0082
+bench distribution=all-finite-exp metric=latency baseline_ns=5.5842 candidate_ns=5.6155 speedup=0.9714 p10=0.9561 p90=1.0368
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.3832 candidate_ns=3.3126 speedup=1.0389 p10=0.9555 p90=1.1000
+
+Previous portable kernel vs candidate, round 3/6
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.4783 candidate_ns=10.0578 speedup=1.0424 p10=1.0380 p90=1.0448
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6950 candidate_ns=3.6855 speedup=1.0024 p10=0.9932 p90=1.0106
+bench distribution=all-finite-exp metric=latency baseline_ns=5.6089 candidate_ns=5.5794 speedup=0.9826 p10=0.9646 p90=1.0355
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.4015 candidate_ns=3.3181 speedup=1.0184 p10=0.9579 p90=1.0998
+
+Previous portable kernel vs candidate, round 4/6
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.4872 candidate_ns=10.0638 speedup=1.0413 p10=1.0333 p90=1.0456
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6852 candidate_ns=3.6841 speedup=1.0000 p10=0.9973 p90=1.0138
+bench distribution=all-finite-exp metric=latency baseline_ns=5.5931 candidate_ns=5.5941 speedup=1.0004 p10=0.9620 p90=1.0335
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.3779 candidate_ns=3.3053 speedup=1.0079 p10=0.9500 p90=1.0892
+
+Previous portable kernel vs candidate, round 5/6
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.4912 candidate_ns=10.0531 speedup=1.0435 p10=1.0385 p90=1.0480
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6962 candidate_ns=3.6718 speedup=1.0067 p10=0.9946 p90=1.0081
+bench distribution=all-finite-exp metric=latency baseline_ns=5.5950 candidate_ns=5.6006 speedup=1.0017 p10=0.9599 p90=1.0358
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.3830 candidate_ns=3.3182 speedup=1.0368 p10=0.9530 p90=1.0949
+
+Previous portable kernel vs candidate, round 6/6
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.5160 candidate_ns=10.0663 speedup=1.0451 p10=1.0417 p90=1.0492
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6870 candidate_ns=3.6791 speedup=1.0018 p10=0.9975 p90=1.0066
+bench distribution=all-finite-exp metric=latency baseline_ns=5.5810 candidate_ns=5.6114 speedup=1.0026 p10=0.9579 p90=1.0311
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.4048 candidate_ns=3.3168 speedup=1.0227 p10=0.9585 p90=1.0986
+
+Previous portable kernel vs candidate, median and range of the six per-round speedups
+uniform[-4,4) latency median=1.04290 min=1.0413 max=1.0451
+uniform[-4,4) throughput median=1.00390 min=1.0000 max=1.0067
+all-finite-exp latency median=1.00105 min=0.9714 max=1.0272
+all-finite-exp throughput median=1.02975 min=1.0079 max=1.0470
+
+Official upstream perf.sh, 20 trials per kernel and metric, minimum scaled counter units/call.
+PERF_COUNT=50000 PERF_REPEAT=200 CORE_MATH_PERF_MODE=rdtsc
+cr_erff throughput (kernel first, system libm second; Arm scaled counter units/call)
+4.987
+16.853
+cr_erff latency (kernel first, system libm second; Arm scaled counter units/call)
+12.592
+27.656
+candidate throughput (kernel first, system libm second; Arm scaled counter units/call)
+3.685
+16.851
+candidate latency (kernel first, system libm second; Arm scaled counter units/call)
+10.697
+27.639
+
+Upstream MPFR sample with CORE_MATH_SUPPORT_ERRNO and CORE_MATH_CHECK_INEXACT, -ffp-contract=on
+upstream MPFR sample mode=0 calls=66750 passed
+upstream MPFR sample mode=1 calls=66750 passed
+upstream MPFR sample mode=2 calls=66750 passed
+upstream MPFR sample mode=3 calls=66750 passed
+Upstream MPFR sample with CORE_MATH_SUPPORT_ERRNO and CORE_MATH_CHECK_INEXACT, -ffp-contract=off
+upstream MPFR sample mode=0 calls=66750 passed
+upstream MPFR sample mode=1 calls=66750 passed
+upstream MPFR sample mode=2 calls=66750 passed
+upstream MPFR sample mode=3 calls=66750 passed
