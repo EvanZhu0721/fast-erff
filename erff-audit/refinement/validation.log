@@ -1,0 +1,334 @@
+python erff-audit/run.py final -- evidence directory final-20261128-214829-599034
+[baseline.log]
+kernel=baseline compiler=16.1.0 MPFR=4.2.2
+magnitudes completed 134217728/2147483648
+magnitudes completed 268435456/2147483648
+magnitudes completed 402653184/2147483648
+magnitudes completed 536870912/2147483648
+magnitudes completed 671088640/2147483648
+magnitudes completed 805306368/2147483648
+magnitudes completed 939524096/2147483648
+magnitudes completed 1073741824/2147483648
+magnitudes completed 1207959552/2147483648
+magnitudes completed 1342177280/2147483648
+magnitudes completed 1476395008/2147483648
+magnitudes completed 1610612736/2147483648
+magnitudes completed 1744830464/2147483648
+magnitudes completed 1879048192/2147483648
+magnitudes completed 2013265920/2147483648
+magnitudes completed 2147483648/2147483648
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=3.874
+[candidate.log]
+kernel=candidate compiler=16.1.0 MPFR=4.2.2
+magnitudes completed 134217728/2147483648
+magnitudes completed 268435456/2147483648
+magnitudes completed 402653184/2147483648
+magnitudes completed 536870912/2147483648
+magnitudes completed 671088640/2147483648
+magnitudes completed 805306368/2147483648
+magnitudes completed 939524096/2147483648
+magnitudes completed 1073741824/2147483648
+magnitudes completed 1207959552/2147483648
+magnitudes completed 1342177280/2147483648
+magnitudes completed 1476395008/2147483648
+magnitudes completed 1610612736/2147483648
+magnitudes completed 1744830464/2147483648
+magnitudes completed 1879048192/2147483648
+magnitudes completed 2013265920/2147483648
+magnitudes completed 2147483648/2147483648
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=2.992
+[pair.log]
+baseline=build/coremath.dll!cr_erff candidate=build/candidate.dll!fast_erff workers=32 compiler=16.1.0
+nearest    tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x0000
+towardzero tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x6000
+upward     tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x4000
+downward   tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x2000
+[flags.log]
+mapping mxcsr=0x01 crt=0x10 expected_crt=0x10
+mapping mxcsr=0x04 crt=0x08 expected_crt=0x08
+mapping mxcsr=0x08 crt=0x04 expected_crt=0x04
+mapping mxcsr=0x10 crt=0x02 expected_crt=0x02
+mapping mxcsr=0x20 crt=0x01 expected_crt=0x01
+omp_max_threads=8
+progress RN checked=1073741824 flags_diff=0 values_diff=0
+progress RN checked=2147483648 flags_diff=0 values_diff=0
+progress RN checked=3221225472 flags_diff=0 values_diff=0
+progress RN checked=4294967296 flags_diff=0 values_diff=0
+progress RD checked=1073741824 flags_diff=0 values_diff=0
+progress RD checked=2147483648 flags_diff=0 values_diff=0
+progress RD checked=3221225472 flags_diff=0 values_diff=0
+progress RD checked=4294967296 flags_diff=0 values_diff=0
+progress RU checked=1073741824 flags_diff=0 values_diff=0
+progress RU checked=2147483648 flags_diff=0 values_diff=0
+progress RU checked=3221225472 flags_diff=0 values_diff=0
+progress RU checked=4294967296 flags_diff=0 values_diff=0
+progress RZ checked=1073741824 flags_diff=0 values_diff=0
+progress RZ checked=2147483648 flags_diff=0 values_diff=0
+progress RZ checked=3221225472 flags_diff=0 values_diff=0
+progress RZ checked=4294967296 flags_diff=0 values_diff=0
+result RN checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RN mask=00 candidate=8388612 baseline=8388612
+hist RN mask=01 candidate=8388606 baseline=8388606
+hist RN mask=20 candidate=4263321658 baseline=4263321658
+hist RN mask=30 candidate=14868420 baseline=14868420
+result RD checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RD mask=00 candidate=8388612 baseline=8388612
+hist RD mask=01 candidate=8388606 baseline=8388606
+hist RD mask=20 candidate=4263321659 baseline=4263321659
+hist RD mask=30 candidate=14868419 baseline=14868419
+result RU checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RU mask=00 candidate=8388612 baseline=8388612
+hist RU mask=01 candidate=8388606 baseline=8388606
+hist RU mask=20 candidate=4263321659 baseline=4263321659
+hist RU mask=30 candidate=14868419 baseline=14868419
+result RZ checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RZ mask=00 candidate=8388612 baseline=8388612
+hist RZ mask=01 candidate=8388606 baseline=8388606
+hist RZ mask=20 candidate=4263321658 baseline=4263321658
+hist RZ mask=30 candidate=14868420 baseline=14868420
+python erff-audit/run.py stock -- evidence directory stock-20261128-214950-364267
+[baseline.log]
+kernel=baseline compiler=16.1.0 MPFR=4.2.2
+magnitudes completed 134217728/2147483648
+magnitudes completed 268435456/2147483648
+magnitudes completed 402653184/2147483648
+magnitudes completed 536870912/2147483648
+magnitudes completed 671088640/2147483648
+magnitudes completed 805306368/2147483648
+magnitudes completed 939524096/2147483648
+magnitudes completed 1073741824/2147483648
+magnitudes completed 1207959552/2147483648
+magnitudes completed 1342177280/2147483648
+magnitudes completed 1476395008/2147483648
+magnitudes completed 1610612736/2147483648
+magnitudes completed 1744830464/2147483648
+magnitudes completed 1879048192/2147483648
+magnitudes completed 2013265920/2147483648
+magnitudes completed 2147483648/2147483648
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=3.930
+[candidate.log]
+kernel=candidate compiler=16.1.0 MPFR=4.2.2
+magnitudes completed 134217728/2147483648
+magnitudes completed 268435456/2147483648
+magnitudes completed 402653184/2147483648
+magnitudes completed 536870912/2147483648
+magnitudes completed 671088640/2147483648
+magnitudes completed 805306368/2147483648
+magnitudes completed 939524096/2147483648
+magnitudes completed 1073741824/2147483648
+magnitudes completed 1207959552/2147483648
+magnitudes completed 1342177280/2147483648
+magnitudes completed 1476395008/2147483648
+magnitudes completed 1610612736/2147483648
+magnitudes completed 1744830464/2147483648
+magnitudes completed 1879048192/2147483648
+magnitudes completed 2013265920/2147483648
+magnitudes completed 2147483648/2147483648
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=2.996
+[pair.log]
+baseline=build/coremath.dll!cr_erff candidate=build/candidate.dll!fast_erff workers=32 compiler=16.1.0
+nearest    tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x0000
+towardzero tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x6000
+upward     tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x4000
+downward   tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x2000
+[flags.log]
+mapping mxcsr=0x01 crt=0x10 expected_crt=0x10
+mapping mxcsr=0x04 crt=0x08 expected_crt=0x08
+mapping mxcsr=0x08 crt=0x04 expected_crt=0x04
+mapping mxcsr=0x10 crt=0x02 expected_crt=0x02
+mapping mxcsr=0x20 crt=0x01 expected_crt=0x01
+omp_max_threads=8
+progress RN checked=1073741824 flags_diff=0 values_diff=0
+progress RN checked=2147483648 flags_diff=0 values_diff=0
+progress RN checked=3221225472 flags_diff=0 values_diff=0
+progress RN checked=4294967296 flags_diff=0 values_diff=0
+progress RD checked=1073741824 flags_diff=0 values_diff=0
+progress RD checked=2147483648 flags_diff=0 values_diff=0
+progress RD checked=3221225472 flags_diff=0 values_diff=0
+progress RD checked=4294967296 flags_diff=0 values_diff=0
+progress RU checked=1073741824 flags_diff=0 values_diff=0
+progress RU checked=2147483648 flags_diff=0 values_diff=0
+progress RU checked=3221225472 flags_diff=0 values_diff=0
+progress RU checked=4294967296 flags_diff=0 values_diff=0
+progress RZ checked=1073741824 flags_diff=0 values_diff=0
+progress RZ checked=2147483648 flags_diff=0 values_diff=0
+progress RZ checked=3221225472 flags_diff=0 values_diff=0
+progress RZ checked=4294967296 flags_diff=0 values_diff=0
+result RN checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RN mask=00 candidate=8388612 baseline=8388612
+hist RN mask=01 candidate=8388606 baseline=8388606
+hist RN mask=20 candidate=4263321658 baseline=4263321658
+hist RN mask=30 candidate=14868420 baseline=14868420
+result RD checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RD mask=00 candidate=8388612 baseline=8388612
+hist RD mask=01 candidate=8388606 baseline=8388606
+hist RD mask=20 candidate=4263321659 baseline=4263321659
+hist RD mask=30 candidate=14868419 baseline=14868419
+result RU checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RU mask=00 candidate=8388612 baseline=8388612
+hist RU mask=01 candidate=8388606 baseline=8388606
+hist RU mask=20 candidate=4263321659 baseline=4263321659
+hist RU mask=30 candidate=14868419 baseline=14868419
+result RZ checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RZ mask=00 candidate=8388612 baseline=8388612
+hist RZ mask=01 candidate=8388606 baseline=8388606
+hist RZ mask=20 candidate=4263321658 baseline=4263321658
+hist RZ mask=30 candidate=14868420 baseline=14868420
+python erff-audit/run.py final -- evidence directory final-20261128-215104-683854
+[baseline.log]
+kernel=baseline compiler=16.1.0 MPFR=4.2.2
+magnitudes completed 134217728/2147483648
+magnitudes completed 268435456/2147483648
+magnitudes completed 402653184/2147483648
+magnitudes completed 536870912/2147483648
+magnitudes completed 671088640/2147483648
+magnitudes completed 805306368/2147483648
+magnitudes completed 939524096/2147483648
+magnitudes completed 1073741824/2147483648
+magnitudes completed 1207959552/2147483648
+magnitudes completed 1342177280/2147483648
+magnitudes completed 1476395008/2147483648
+magnitudes completed 1610612736/2147483648
+magnitudes completed 1744830464/2147483648
+magnitudes completed 1879048192/2147483648
+magnitudes completed 2013265920/2147483648
+magnitudes completed 2147483648/2147483648
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=3.647
+[candidate.log]
+kernel=candidate compiler=16.1.0 MPFR=4.2.2
+magnitudes completed 134217728/2147483648
+magnitudes completed 268435456/2147483648
+magnitudes completed 402653184/2147483648
+magnitudes completed 536870912/2147483648
+magnitudes completed 671088640/2147483648
+magnitudes completed 805306368/2147483648
+magnitudes completed 939524096/2147483648
+magnitudes completed 1073741824/2147483648
+magnitudes completed 1207959552/2147483648
+magnitudes completed 1342177280/2147483648
+magnitudes completed 1476395008/2147483648
+magnitudes completed 1610612736/2147483648
+magnitudes completed 1744830464/2147483648
+magnitudes completed 1879048192/2147483648
+magnitudes completed 2013265920/2147483648
+magnitudes completed 2147483648/2147483648
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=3.045
+[pair.log]
+baseline=build/coremath.dll!cr_erff candidate=build/candidate.dll!fast_erff workers=32 compiler=16.1.0
+nearest    tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x0000
+towardzero tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x6000
+upward     tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x4000
+downward   tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x2000
+[flags.log]
+mapping mxcsr=0x01 crt=0x10 expected_crt=0x10
+mapping mxcsr=0x04 crt=0x08 expected_crt=0x08
+mapping mxcsr=0x08 crt=0x04 expected_crt=0x04
+mapping mxcsr=0x10 crt=0x02 expected_crt=0x02
+mapping mxcsr=0x20 crt=0x01 expected_crt=0x01
+omp_max_threads=8
+progress RN checked=1073741824 flags_diff=0 values_diff=0
+progress RN checked=2147483648 flags_diff=0 values_diff=0
+progress RN checked=3221225472 flags_diff=0 values_diff=0
+progress RN checked=4294967296 flags_diff=0 values_diff=0
+progress RD checked=1073741824 flags_diff=0 values_diff=0
+progress RD checked=2147483648 flags_diff=0 values_diff=0
+progress RD checked=3221225472 flags_diff=0 values_diff=0
+progress RD checked=4294967296 flags_diff=0 values_diff=0
+progress RU checked=1073741824 flags_diff=0 values_diff=0
+progress RU checked=2147483648 flags_diff=0 values_diff=0
+progress RU checked=3221225472 flags_diff=0 values_diff=0
+progress RU checked=4294967296 flags_diff=0 values_diff=0
+progress RZ checked=1073741824 flags_diff=0 values_diff=0
+progress RZ checked=2147483648 flags_diff=0 values_diff=0
+progress RZ checked=3221225472 flags_diff=0 values_diff=0
+progress RZ checked=4294967296 flags_diff=0 values_diff=0
+result RN checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RN mask=00 candidate=8388612 baseline=8388612
+hist RN mask=01 candidate=8388606 baseline=8388606
+hist RN mask=20 candidate=4263321658 baseline=4263321658
+hist RN mask=30 candidate=14868420 baseline=14868420
+result RD checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RD mask=00 candidate=8388612 baseline=8388612
+hist RD mask=01 candidate=8388606 baseline=8388606
+hist RD mask=20 candidate=4263321659 baseline=4263321659
+hist RD mask=30 candidate=14868419 baseline=14868419
+result RU checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RU mask=00 candidate=8388612 baseline=8388612
+hist RU mask=01 candidate=8388606 baseline=8388606
+hist RU mask=20 candidate=4263321659 baseline=4263321659
+hist RU mask=30 candidate=14868419 baseline=14868419
+result RZ checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RZ mask=00 candidate=8388612 baseline=8388612
+hist RZ mask=01 candidate=8388606 baseline=8388606
+hist RZ mask=20 candidate=4263321658 baseline=4263321658
+hist RZ mask=30 candidate=14868420 baseline=14868420
+build.ps1 candidate; build/verify_erff.exe candidate
+[delivery.log]
+kernel=candidate compiler=16.1.0 MPFR=4.2.2
+magnitudes completed 134217728/2147483648
+magnitudes completed 268435456/2147483648
+magnitudes completed 402653184/2147483648
+magnitudes completed 536870912/2147483648
+magnitudes completed 671088640/2147483648
+magnitudes completed 805306368/2147483648
+magnitudes completed 939524096/2147483648
+magnitudes completed 1073741824/2147483648
+magnitudes completed 1207959552/2147483648
+magnitudes completed 1342177280/2147483648
+magnitudes completed 1476395008/2147483648
+magnitudes completed 1610612736/2147483648
+magnitudes completed 1744830464/2147483648
+magnitudes completed 1879048192/2147483648
+magnitudes completed 2013265920/2147483648
+magnitudes completed 2147483648/2147483648
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=2.756
+strict candidate: objdump -h candidate.o; nm -u candidate.o
+[candidate.sections]
+
+candidate.o:     file format pe-x86-64
+
+Sections:
+Idx Name          Size      VMA               LMA               File off  Algn
+  0 .text         000001f0  0000000000000000  0000000000000000  0000012c  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, CODE
+  1 .data         00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC, LOAD, DATA
+  2 .bss          00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC
+  3 .xdata        00000010  0000000000000000  0000000000000000  0000031c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .pdata        00000018  0000000000000000  0000000000000000  0000032c  2**2
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA
+  5 .rdata        00000740  0000000000000000  0000000000000000  00000344  2**6
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .rdata$zzz    00000030  0000000000000000  0000000000000000  00000a84  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+[candidate.undefined]

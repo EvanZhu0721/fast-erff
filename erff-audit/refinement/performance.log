@@ -1,0 +1,213 @@
+CORE-MATH / candidate, strict build, first six
+[bench-1.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   43.354 cand   37.393 paired speedup 1.1607x [p10 1.1514x, p90 1.1703x] PASS
+bench uniform[-4,4)  throughput base    9.075 cand    6.904 paired speedup 1.3138x [p10 1.3119x, p90 1.3536x] PASS
+bench all-finite-exp latency    base   38.794 cand   16.269 paired speedup 2.3887x [p10 2.3729x, p90 2.4014x] PASS
+bench all-finite-exp throughput base   21.483 cand    6.757 paired speedup 3.1839x [p10 3.1783x, p90 3.1925x] PASS
+[bench-2.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   41.170 cand   35.262 paired speedup 1.1596x [p10 1.1565x, p90 1.1671x] PASS
+bench uniform[-4,4)  throughput base    8.731 cand    6.660 paired speedup 1.3072x [p10 1.0917x, p90 1.4580x] PASS
+bench all-finite-exp latency    base   37.847 cand   15.852 paired speedup 2.3894x [p10 2.3696x, p90 2.4259x] PASS
+bench all-finite-exp throughput base   20.839 cand    6.589 paired speedup 3.1779x [p10 3.1132x, p90 3.1966x] PASS
+[bench-3.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.155 cand   33.661 paired speedup 1.1618x [p10 1.1550x, p90 1.1718x] PASS
+bench uniform[-4,4)  throughput base    8.538 cand    6.506 paired speedup 1.3107x [p10 1.1807x, p90 1.4252x] PASS
+bench all-finite-exp latency    base   36.532 cand   15.380 paired speedup 2.3723x [p10 2.2665x, p90 2.4007x] PASS
+bench all-finite-exp throughput base   22.895 cand    7.723 paired speedup 2.7746x [p10 2.4843x, p90 3.1955x] PASS
+[bench-4.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.903 cand   34.440 paired speedup 1.1576x [p10 1.1522x, p90 1.1699x] PASS
+bench uniform[-4,4)  throughput base    8.491 cand    6.474 paired speedup 1.3118x [p10 1.2829x, p90 1.3220x] PASS
+bench all-finite-exp latency    base   36.918 cand   15.432 paired speedup 2.3914x [p10 2.3779x, p90 2.4071x] PASS
+bench all-finite-exp throughput base   20.714 cand    6.473 paired speedup 3.1964x [p10 3.1475x, p90 4.5338x] PASS
+[bench-5.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.147 cand   33.706 paired speedup 1.1627x [p10 1.1447x, p90 1.2140x] PASS
+bench uniform[-4,4)  throughput base    9.082 cand    8.944 paired speedup 1.2864x [p10 0.7223x, p90 1.8239x] MISS
+bench all-finite-exp latency    base   36.731 cand   15.360 paired speedup 2.4024x [p10 2.3313x, p90 2.4725x] PASS
+bench all-finite-exp throughput base   21.892 cand    6.709 paired speedup 3.0654x [p10 2.4356x, p90 3.4999x] PASS
+[bench-6.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   41.453 cand   35.470 paired speedup 1.1620x [p10 1.1538x, p90 1.1706x] PASS
+bench uniform[-4,4)  throughput base    8.779 cand    6.683 paired speedup 1.3140x [p10 1.1436x, p90 1.3403x] PASS
+bench all-finite-exp latency    base   38.281 cand   15.953 paired speedup 2.3936x [p10 2.3654x, p90 2.6208x] PASS
+bench all-finite-exp throughput base   21.121 cand    6.603 paired speedup 3.1903x [p10 3.1660x, p90 3.3071x] PASS
+CORE-MATH / candidate, stock build, twelve
+[bench-1.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.195 cand   33.744 paired speedup 1.1619x [p10 1.1556x, p90 1.1660x] PASS
+bench uniform[-4,4)  throughput base    8.507 cand    6.449 paired speedup 1.3115x [p10 1.2631x, p90 1.7119x] PASS
+bench all-finite-exp latency    base   36.884 cand   15.440 paired speedup 2.3903x [p10 2.3702x, p90 2.4108x] PASS
+bench all-finite-exp throughput base   20.625 cand    6.865 paired speedup 3.0030x [p10 2.9788x, p90 3.0238x] PASS
+[bench-2.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.060 cand   33.664 paired speedup 1.1607x [p10 1.1563x, p90 1.1641x] PASS
+bench uniform[-4,4)  throughput base    8.434 cand    6.430 paired speedup 1.3109x [p10 1.2945x, p90 1.3235x] PASS
+bench all-finite-exp latency    base   36.881 cand   15.408 paired speedup 2.3927x [p10 2.3798x, p90 2.4212x] PASS
+bench all-finite-exp throughput base   20.777 cand    6.652 paired speedup 3.1579x [p10 2.0397x, p90 3.4079x] PASS
+[bench-3.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.136 cand   33.680 paired speedup 1.1627x [p10 1.1502x, p90 1.1675x] PASS
+bench uniform[-4,4)  throughput base    8.441 cand    6.449 paired speedup 1.3088x [p10 1.1742x, p90 1.3094x] PASS
+bench all-finite-exp latency    base   36.885 cand   15.462 paired speedup 2.3832x [p10 2.3691x, p90 2.3964x] PASS
+bench all-finite-exp throughput base   20.658 cand    6.470 paired speedup 3.1892x [p10 3.1678x, p90 3.2017x] PASS
+[bench-4.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.077 cand   33.751 paired speedup 1.1584x [p10 1.1543x, p90 1.1629x] PASS
+bench uniform[-4,4)  throughput base    8.431 cand    6.424 paired speedup 1.3112x [p10 1.3103x, p90 1.3236x] PASS
+bench all-finite-exp latency    base   36.729 cand   15.399 paired speedup 2.3847x [p10 2.3720x, p90 2.3976x] PASS
+bench all-finite-exp throughput base   20.604 cand    6.554 paired speedup 3.1421x [p10 3.1367x, p90 3.1628x] PASS
+[bench-5.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.016 cand   33.698 paired speedup 1.1597x [p10 1.1556x, p90 1.1645x] PASS
+bench uniform[-4,4)  throughput base    8.446 cand    6.431 paired speedup 1.3137x [p10 1.3003x, p90 1.3245x] PASS
+bench all-finite-exp latency    base   36.757 cand   15.411 paired speedup 2.3846x [p10 2.3700x, p90 2.3973x] PASS
+bench all-finite-exp throughput base   20.607 cand    6.464 paired speedup 3.1852x [p10 3.1268x, p90 3.2042x] PASS
+[bench-6.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.970 cand   33.645 paired speedup 1.1592x [p10 1.1548x, p90 1.1609x] PASS
+bench uniform[-4,4)  throughput base    8.434 cand    6.430 paired speedup 1.3112x [p10 1.3043x, p90 1.3216x] PASS
+bench all-finite-exp latency    base   36.760 cand   15.396 paired speedup 2.3869x [p10 2.3698x, p90 2.3999x] PASS
+bench all-finite-exp throughput base   20.688 cand    6.556 paired speedup 3.1515x [p10 3.1171x, p90 3.1715x] PASS
+[bench-7.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.987 cand   33.653 paired speedup 1.1594x [p10 1.1547x, p90 1.1611x] PASS
+bench uniform[-4,4)  throughput base    8.445 cand    6.428 paired speedup 1.3129x [p10 1.3079x, p90 1.3253x] PASS
+bench all-finite-exp latency    base   36.888 cand   15.411 paired speedup 2.3861x [p10 2.3727x, p90 2.4007x] PASS
+bench all-finite-exp throughput base   20.606 cand    6.473 paired speedup 3.1828x [p10 3.1378x, p90 3.1949x] PASS
+[bench-8.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.913 cand   33.655 paired speedup 1.1577x [p10 1.1529x, p90 1.1909x] PASS
+bench uniform[-4,4)  throughput base    8.436 cand    6.429 paired speedup 1.3116x [p10 1.2950x, p90 1.3240x] PASS
+bench all-finite-exp latency    base   36.774 cand   15.371 paired speedup 2.3903x [p10 2.3743x, p90 2.3972x] PASS
+bench all-finite-exp throughput base   20.665 cand    6.856 paired speedup 3.0146x [p10 3.0035x, p90 3.0201x] PASS
+[bench-9.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.971 cand   33.608 paired speedup 1.1592x [p10 1.1544x, p90 1.1650x] PASS
+bench uniform[-4,4)  throughput base    8.454 cand    6.425 paired speedup 1.3149x [p10 1.3003x, p90 1.3331x] PASS
+bench all-finite-exp latency    base   36.744 cand   15.396 paired speedup 2.3848x [p10 2.3663x, p90 2.3994x] PASS
+bench all-finite-exp throughput base   20.614 cand    6.488 paired speedup 3.1773x [p10 3.1669x, p90 3.1925x] PASS
+[bench-10.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.935 cand   33.597 paired speedup 1.1590x [p10 1.1541x, p90 1.1643x] PASS
+bench uniform[-4,4)  throughput base    8.426 cand    6.422 paired speedup 1.3119x [p10 1.2992x, p90 1.3222x] PASS
+bench all-finite-exp latency    base   36.851 cand   15.399 paired speedup 2.3926x [p10 2.3780x, p90 2.3967x] PASS
+bench all-finite-exp throughput base   20.591 cand    6.462 paired speedup 3.1857x [p10 3.1646x, p90 3.1973x] PASS
+[bench-11.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.960 cand   33.636 paired speedup 1.1590x [p10 1.1540x, p90 1.1628x] PASS
+bench uniform[-4,4)  throughput base    8.425 cand    6.419 paired speedup 1.3126x [p10 1.3107x, p90 1.3249x] PASS
+bench all-finite-exp latency    base   36.624 cand   15.384 paired speedup 2.3790x [p10 2.3676x, p90 2.4025x] PASS
+bench all-finite-exp throughput base   20.653 cand    6.460 paired speedup 3.1985x [p10 3.1873x, p90 3.2081x] PASS
+[bench-12.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.072 cand   33.714 paired speedup 1.1587x [p10 1.1552x, p90 1.1623x] PASS
+bench uniform[-4,4)  throughput base    8.429 cand    6.419 paired speedup 1.3129x [p10 1.3039x, p90 1.3233x] PASS
+bench all-finite-exp latency    base   36.821 cand   15.378 paired speedup 2.3933x [p10 2.3791x, p90 2.4034x] PASS
+bench all-finite-exp throughput base   20.573 cand    6.543 paired speedup 3.1421x [p10 3.1053x, p90 3.2034x] PASS
+CORE-MATH / candidate, strict build, confirmation six
+[bench-1.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.907 cand   33.571 paired speedup 1.1594x [p10 1.1542x, p90 1.1674x] PASS
+bench uniform[-4,4)  throughput base    8.444 cand    6.426 paired speedup 1.3125x [p10 1.3017x, p90 1.3219x] PASS
+bench all-finite-exp latency    base   36.865 cand   15.401 paired speedup 2.3931x [p10 2.3815x, p90 2.3971x] PASS
+bench all-finite-exp throughput base   20.674 cand    6.461 paired speedup 3.2009x [p10 3.1897x, p90 3.2181x] PASS
+[bench-2.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   39.057 cand   33.711 paired speedup 1.1580x [p10 1.1545x, p90 1.1626x] PASS
+bench uniform[-4,4)  throughput base    8.434 cand    6.420 paired speedup 1.3116x [p10 1.2989x, p90 1.3213x] PASS
+bench all-finite-exp latency    base   36.764 cand   15.395 paired speedup 2.3851x [p10 2.3729x, p90 2.3962x] PASS
+bench all-finite-exp throughput base   20.562 cand    6.457 paired speedup 3.1824x [p10 3.1692x, p90 3.2077x] PASS
+[bench-3.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.984 cand   33.616 paired speedup 1.1601x [p10 1.1555x, p90 1.1634x] PASS
+bench uniform[-4,4)  throughput base    8.433 cand    6.420 paired speedup 1.3125x [p10 1.3116x, p90 1.3249x] PASS
+bench all-finite-exp latency    base   36.679 cand   15.395 paired speedup 2.3812x [p10 2.3658x, p90 2.3882x] PASS
+bench all-finite-exp throughput base   20.537 cand    6.456 paired speedup 3.1800x [p10 3.1620x, p90 3.1918x] PASS
+[bench-4.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.747 cand   33.431 paired speedup 1.1583x [p10 1.1544x, p90 1.1635x] PASS
+bench uniform[-4,4)  throughput base    8.455 cand    6.422 paired speedup 1.3166x [p10 1.3115x, p90 1.3280x] PASS
+bench all-finite-exp latency    base   36.771 cand   15.382 paired speedup 2.3846x [p10 2.3735x, p90 2.3998x] PASS
+bench all-finite-exp throughput base   20.587 cand    6.454 paired speedup 3.1853x [p10 3.1767x, p90 3.2051x] PASS
+[bench-5.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.887 cand   33.613 paired speedup 1.1588x [p10 1.1517x, p90 1.1648x] PASS
+bench uniform[-4,4)  throughput base    8.445 cand    6.422 paired speedup 1.3141x [p10 1.3022x, p90 1.3231x] PASS
+bench all-finite-exp latency    base   36.652 cand   15.404 paired speedup 2.3766x [p10 2.3594x, p90 2.3966x] PASS
+bench all-finite-exp throughput base   20.650 cand    6.455 paired speedup 3.1984x [p10 3.1870x, p90 3.2061x] PASS
+[bench-6.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   38.867 cand   33.552 paired speedup 1.1566x [p10 1.1519x, p90 1.1620x] PASS
+bench uniform[-4,4)  throughput base    8.408 cand    6.432 paired speedup 1.3070x [p10 1.2903x, p90 1.3192x] PASS
+bench all-finite-exp latency    base   36.662 cand   15.365 paired speedup 2.3897x [p10 2.3713x, p90 2.3997x] PASS
+bench all-finite-exp throughput base   20.525 cand    6.555 paired speedup 3.1305x [p10 3.1001x, p90 3.1571x] PASS
+d18a0a7 fast_erff / candidate, strict build, six
+[bench-1.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   33.758 cand   33.619 paired speedup 1.0060x [p10 1.0017x, p90 1.0094x] MISS
+bench uniform[-4,4)  throughput base    9.072 cand    6.520 paired speedup 1.0251x [p10 0.8678x, p90 1.9105x] MISS
+bench all-finite-exp latency    base   17.558 cand   15.349 paired speedup 1.1446x [p10 1.1385x, p90 1.1497x] PASS
+bench all-finite-exp throughput base    6.884 cand    6.478 paired speedup 1.0626x [p10 1.0498x, p90 1.0717x] PASS
+[bench-2.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   33.830 cand   33.652 paired speedup 1.0058x [p10 0.9991x, p90 1.0078x] MISS
+bench uniform[-4,4)  throughput base    6.543 cand    6.425 paired speedup 1.0148x [p10 0.8932x, p90 1.9849x] MISS
+bench all-finite-exp latency    base   17.561 cand   15.287 paired speedup 1.1487x [p10 1.1444x, p90 1.1671x] PASS
+bench all-finite-exp throughput base    6.835 cand    6.443 paired speedup 1.0638x [p10 0.8569x, p90 1.2534x] MISS
+[bench-3.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   34.308 cand   33.974 paired speedup 1.0071x [p10 0.8616x, p90 1.0613x] MISS
+bench uniform[-4,4)  throughput base    6.594 cand    6.523 paired speedup 1.0172x [p10 0.9311x, p90 1.0438x] MISS
+bench all-finite-exp latency    base   17.726 cand   15.429 paired speedup 1.1461x [p10 1.1442x, p90 1.1534x] PASS
+bench all-finite-exp throughput base    6.829 cand    6.502 paired speedup 1.0489x [p10 1.0349x, p90 1.0957x] MISS
+[bench-4.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   34.093 cand   33.947 paired speedup 1.0064x [p10 0.9486x, p90 1.0847x] MISS
+bench uniform[-4,4)  throughput base    6.616 cand    7.308 paired speedup 0.9303x [p10 0.9033x, p90 1.4042x] MISS
+bench all-finite-exp latency    base   17.782 cand   15.277 paired speedup 1.1617x [p10 1.1435x, p90 1.2387x] PASS
+bench all-finite-exp throughput base    6.947 cand    6.653 paired speedup 1.0451x [p10 1.0341x, p90 1.0971x] MISS
+[bench-5.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   34.144 cand   33.950 paired speedup 1.0065x [p10 1.0019x, p90 1.0096x] MISS
+bench uniform[-4,4)  throughput base    6.547 cand    6.450 paired speedup 1.0151x [p10 1.0004x, p90 1.0484x] MISS
+bench all-finite-exp latency    base   17.682 cand   15.424 paired speedup 1.1452x [p10 1.1210x, p90 1.1766x] PASS
+bench all-finite-exp throughput base    7.938 cand    7.260 paired speedup 1.0635x [p10 0.8687x, p90 1.5224x] MISS
+[bench-6.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   33.860 cand   33.622 paired speedup 1.0067x [p10 0.9776x, p90 1.0165x] MISS
+bench uniform[-4,4)  throughput base   12.775 cand   10.509 paired speedup 1.0094x [p10 0.6783x, p90 1.8225x] MISS
+bench all-finite-exp latency    base   17.854 cand   15.576 paired speedup 1.1460x [p10 1.1228x, p90 1.1942x] PASS
+bench all-finite-exp throughput base    6.971 cand    6.545 paired speedup 1.0649x [p10 0.9884x, p90 1.0810x] MISS
+e88fb79 fast_erff / candidate, strict build, historical comparator
+[previous-1.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   36.075 cand   33.811 paired speedup 1.0694x [p10 1.0585x, p90 1.1046x] PASS
+bench uniform[-4,4)  throughput base    7.472 cand    6.436 paired speedup 1.1607x [p10 1.1600x, p90 1.1736x] PASS
+bench all-finite-exp latency    base   24.053 cand   15.379 paired speedup 1.5662x [p10 1.5491x, p90 1.5790x] PASS
+bench all-finite-exp throughput base    9.384 cand    6.461 paired speedup 1.4529x [p10 1.4307x, p90 1.4779x] PASS
+[previous-2.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   35.930 cand   33.609 paired speedup 1.0672x [p10 1.0607x, p90 1.0746x] PASS
+bench uniform[-4,4)  throughput base    7.465 cand    6.429 paired speedup 1.1605x [p10 0.8878x, p90 1.1642x] MISS
+bench all-finite-exp latency    base   24.170 cand   15.417 paired speedup 1.5678x [p10 1.5558x, p90 1.5822x] PASS
+bench all-finite-exp throughput base    9.340 cand    6.474 paired speedup 1.4418x [p10 1.2712x, p90 1.4437x] PASS
+[previous-3.log]
+bench: TSC ticks/call (reference cycles), pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; per-row pass: paired median >= 1.05x and p10 > 1.00x
+bench uniform[-4,4)  latency    base   36.028 cand   33.611 paired speedup 1.0724x [p10 1.0671x, p90 1.0924x] PASS
+bench uniform[-4,4)  throughput base    7.467 cand    6.484 paired speedup 1.1604x [p10 0.8154x, p90 1.5969x] MISS
+bench all-finite-exp latency    base   24.062 cand   15.305 paired speedup 1.5699x [p10 1.5629x, p90 1.5809x] PASS
+bench all-finite-exp throughput base    9.273 cand    6.467 paired speedup 1.4253x [p10 1.2393x, p90 2.0735x] PASS
+d18a0a7 fast_erff / candidate, strict build, real refinement inputs
+kernels: before=d18a0a7:fast_erff.c after=working-tree:fast_erff.c flags=-O3 -fno-fast-math -mfma -frounding-math
+scan nearest    signed_inputs=16777216 old_hits=3982 new_hits=3982 set_mismatches=0 release_value_mismatches=0
+scan towardzero signed_inputs=16777216 old_hits=3982 new_hits=3982 set_mismatches=0 release_value_mismatches=0
+scan upward     signed_inputs=16777216 old_hits=3980 new_hits=3980 set_mismatches=0 release_value_mismatches=0
+scan downward   signed_inputs=16777216 old_hits=3982 new_hits=3982 set_mismatches=0 release_value_mismatches=0
+cold sample: 3982 distinct nearest hits (increasing magnitude, + then -), shuffle, append 98 cyclic prefix entries, reshuffle; both shuffles Fisher-Yates/xorshift32 seed=0x743e2851
+cold timing: GCC 16.1.0, TSC ticks/call, pinned logical CPU 4, nearest, FTZ/DAZ off, 4080 inputs x 32 laps, 21 alternating pairs; one warm-up per DLL per metric
+cold latency    old=471.719 new=57.982 median_paired_speedup=8.1292x p10=7.8614x p90=8.4352x
+cold throughput old=277.658 new=12.819 median_paired_speedup=21.6180x p10=9.9338x p90=21.9136x

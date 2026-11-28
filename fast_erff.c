@@ -7,15 +7,12 @@ typedef union { float value; uint32_t bits; } FloatBits;
 typedef union { double value; uint64_t bits; } DoubleBits;
 
 // Row i approximates erf(x)/x as a degree-seven polynomial in x^2.
-// Each octave has eight mantissa bins. The first row extends down to zero.
-// Coefficients use Chebyshev interpolation in x^2 on each row's interval.
+// The first row covers [0, 9/16). It fixes the constant at 2/sqrt(pi)
+// and interpolates the remaining quotient in x^2. Subsequent rows use
+// eight mantissa bins per octave and interpolate erf(x)/x directly.
 // In memory, the powers are ordered 0, 2, 1, 3, 4, 6, 5, 7 for paired FMAs.
 static const double __attribute__((aligned(64))) segment[][8] = {
-    {0x1.20dd750429b6dp+0, 0x1.ce2f21a015bdfp-4, -0x1.812746b03787dp-2, -0x1.b82ce2f068378p-6, 0x1.565bc0560c5d5p-8, 0x1.f879e8fa658e9p-14, -0x1.c0288bf304facp-11, -0x1.d1bd2a983f8a5p-17},
-    {0x1.20dd75042821ep+0, 0x1.ce2f214836831p-4, -0x1.812746af1a2c8p-2, -0x1.b82cd38b46311p-6, 0x1.565a165eb5dedp-8, 0x1.f41d1f20560c0p-14, -0x1.bfef97f7783cbp-11, -0x1.ac058a19d1e67p-17},
-    {0x1.20dd750424db9p+0, 0x1.ce2f20d50ed5cp-4, -0x1.812746ad3fe19p-2, -0x1.b82cc3fdcc7eap-6, 0x1.5658d34fb953dp-8, 0x1.f267cce063b9dp-14, -0x1.bfd018b88c9f7p-11, -0x1.a1d7cb735014fp-17},
-    {0x1.20dd75041bebep+0, 0x1.ce2f1fe5ffb55p-4, -0x1.812746a8d6db4p-2, -0x1.b82ca7d6a8875p-6, 0x1.5656d57b25c2ep-8, 0x1.f05b8093ead31p-14, -0x1.bfa4c4c73bf13p-11, -0x1.97359fc5c11acp-17},
-    {0x1.20dd7503ef83ap+0, 0x1.ce2f1c8f6c176p-4, -0x1.812746964222ep-2, -0x1.b82c5260e4870p-6, 0x1.5651b221f2d88p-8, 0x1.ec8795931574ap-14, -0x1.bf45ac09a45ecp-11, -0x1.86449415cc264p-17},
+    {0x1.20dd750429b6dp+0, 0x1.ce2f219f0b0efp-4, -0x1.812746b0375e1p-2, -0x1.b82ce21bdb1c2p-6, 0x1.565b83b976c74p-8, 0x1.f69720e4c3775p-14, -0x1.c018e399221ccp-11, -0x1.bb8cdba9474e2p-17},
     {0x1.20dd7502e3614p+0, 0x1.ce2f0f67d6eb6p-4, -0x1.8127463baada2p-2, -0x1.b82b41e84d98ep-6, 0x1.56446da07229dp-8, 0x1.e606b90996532p-14, -0x1.be7e96ae1483ap-11, -0x1.6ee2a32054005p-17},
     {0x1.20dd74fe37fd4p+0, 0x1.ce2ee89bb310fp-4, -0x1.812744f3186a0p-2, -0x1.b828b4c6d7a05p-6, 0x1.562a98223f51ap-8, 0x1.ddaf649f37fc4p-14, -0x1.bd43e1deb6b04p-11, -0x1.5691205ad5772p-17},
     {0x1.20dd74ec596bep+0, 0x1.ce2e8291628c7p-4, -0x1.812740e07fc99p-2, -0x1.b8232587011a3p-6, 0x1.55fbf884a747bp-8, 0x1.d35f84b88ad4fp-14, -0x1.bb6db30c3f0e8p-11, -0x1.3db346c2302b9p-17},
@@ -41,58 +38,56 @@ static const double __attribute__((aligned(64))) segment[][8] = {
     {0x1.9ed15c40b57c4p-1, 0x1.ed0761afa1ab2p-7, -0x1.01706f56ef19dp-3, -0x1.383c4a2da0215p-10, 0x1.025c8d744e39fp-14, 0x1.43cbbc405a393p-25, -0x1.0dd64e7c71f6fp-19, -0x1.550e1244f6d9fp-32}
 };
 
-// For n = 2, 3, 4: high and low parts of erf(n), followed by erf'(n).
-static const double anchor[3][3] = {
-    {0x1.fd9ae142795e3p-1,  0x1.972801904b9a3p-56, 0x1.529b9e8cf9a1ep-6},
-    {0x1.fffd1ac4135f9p-1,  0x1.eeafa1ecd6cefp-55, 0x1.2408e9ba3327fp-13},
-    {0x1.ffffff7b91176p-1,  0x1.0b2865615db40p-56, 0x1.10b1488aeb235p-23}
+// Chebyshev interpolation of erfc(t + 3) on -1 <= t <= 1.
+// Four lanes accumulate independent pairs of terms of this one polynomial.
+static const double __attribute__((aligned(32))) tail[24] = {
+    0x1.729df6503422ap-16, 0x1.b60d5e974caf0p-12, 0x1.11c85b1e91118p-10, 0x1.82f235b016b32p-11,
+    -0x1.2408e9ba32a09p-13, -0x1.9db74b1d29715p-11, -0x1.0a7b55461da8fp-10, -0x1.998b47e2c5604p-12,
+    0x1.1aa5e241dd670p-13, -0x1.05ff3a60424c3p-16, -0x1.96c636b0c7784p-19, 0x1.e5e16f5f7448cp-22,
+    -0x1.d2a324d7ddc40p-17, 0x1.6a2c195b89989p-17, -0x1.08b8b962e2774p-23, -0x1.6458bed378144p-23,
+    0x1.42d55e2e9bd0ep-27, -0x1.9d7d1134db6d6p-28, 0x1.085c3ac2307eap-31, -0x1.46569f254422ep-37,
+    0x1.052dd99b60a72p-26, 0x1.04421687095cap-32, -0x1.af36bc3bd8594p-34, 0.0
 };
-static const double limit[2] = {0x1.ffffff8p-1, -0x1.ffffff8p-1};
-_Static_assert(sizeof(segment) + sizeof(anchor) + sizeof(limit) <= 2048, "erff table budget exceeded");
+_Static_assert(sizeof(segment) + sizeof(tail) <= 2048, "erff table budget exceeded");
 
-// These sign operations compile to bit masks. The magnitude is still binary64
-// when its sign is restored, so the final cast rounds in the caller's direction.
-static __attribute__((noinline)) float refine(float x, double initial) {
-    double a = __builtin_fabsf(x);
-    if (a < 2.0) return (float)initial;
-    int center = (int)(a + 0.5);
-    double t = a - center;
-    const double *p = anchor[center - 2];
-    double q = -2 * center * t;
-    double r = -2 * t * t;
-    double previous = 0.0;
-    double term = t * p[2];
-    double delta = p[1] + term;
-    // Differentiate erf''(x) = -2x erf'(x) to get successive Taylor terms.
-    for (int k = 1; k < 32; ++k) {
-        double next = (k*q*term + (k-1)*r*previous) / (k*(k+1));
-        delta += next;
-        previous = term;
-        term = next;
-    }
-    DoubleBits y = {.value = p[0] + delta};
-    double remainder = (p[0] - y.value) + delta;
-    // A binary32 endpoint or midpoint has 28 trailing zero significand bits.
-    if ((y.bits & 0xfffffffu) == 0 && remainder != 0.0)
-        y.bits += remainder > 0.0 ? 1 : -1;
-    return (float)__builtin_copysign(y.value, (double)x);
+static __attribute__((noinline)) float refine_tail(float x) {
+    uint32_t bits = (FloatBits){.value = x}.bits;
+    uint32_t mag = bits & 0x7fffffffu;
+    double a = (FloatBits){.bits = mag}.value;
+    double t = a - 3.0;
+    double t2 = t * t;
+    double t4 = t2 * t2;
+    double t8 = t4 * t4;
+    __m256d z = _mm256_set1_pd(t);
+    __m256d q0 = _mm256_fmadd_pd(z, _mm256_load_pd(tail + 4), _mm256_load_pd(tail));
+    __m256d q1 = _mm256_fmadd_pd(z, _mm256_load_pd(tail + 12), _mm256_load_pd(tail + 8));
+    __m256d q2 = _mm256_fmadd_pd(z, _mm256_load_pd(tail + 20), _mm256_load_pd(tail + 16));
+    __m256d powers8 = _mm256_set1_pd(t8);
+    __m256d upper = _mm256_fmadd_pd(powers8, q2, q1);
+    __m256d pair = _mm256_fmadd_pd(powers8, upper, q0);
+    __m128d halves = _mm_fmadd_pd(_mm_set1_pd(t4), _mm256_extractf128_pd(pair, 1),
+                                  _mm256_castpd256_pd128(pair));
+    double q = __builtin_fma(t2, _mm_cvtsd_f64(_mm_unpackhi_pd(halves, halves)),
+                             _mm_cvtsd_f64(halves));
+    DoubleBits y = {.value = 1.0 - q};
+    y.bits |= (uint64_t)(bits & 0x80000000u) << 32;
+    return (float)y.value;
 }
 
 float fast_erff(float x) {
     uint32_t bits = (FloatBits){.value = x}.bits;
     uint32_t mag = bits & 0x7fffffffu;
-    if (mag - 0x32800000u >= 0x40800000u - 0x32800000u) {
-        if (mag >= 0x7f800000u) {
-            if (mag != 0x7f800000u) return x + x;
-            return __builtin_copysignf(1.0f, x);
-        }
-        // For |x| < 2^-26 the linear term suffices. For finite |x| >= 4,
-        // a value strictly inside (1-2^-25, 1) rounds identically to erf(|x|).
-        if (mag < 0x32800000u) return (float)((double)x * 0x1.20dd750429b6dp+0);
-        return (float)limit[bits >> 31];
+    // The linear term suffices for |x| < 2^-26, including subnormals.
+    if (mag < 0x32800000u) return (float)((double)x * 0x1.20dd750429b6dp+0);
+    if (mag >= 0x40800000u) {
+        float unit = __builtin_copysignf(1.0f, x);
+        // Round the signed interior value ±(1 - 2^-26) in a single operation.
+        if (mag < 0x7f800000u) return __builtin_fmaf(unit, -0x1p-26f, unit);
+        if (mag != 0x7f800000u) return x + x;
+        return unit;
     }
     uint32_t slice = mag >> 20;
-    const double *p = segment[(slice > 0x3ec ? slice : 0x3ec) - 0x3ec];
+    const double *p = segment[(slice > 0x3f0 ? slice : 0x3f0) - 0x3f0];
     double t = (double)x * x;
     double s = t * t;
 
@@ -100,13 +95,13 @@ float fast_erff(float x) {
     // to the two lanes separately, so x^5 can be formed during the table lookup.
     __m128d low = _mm_fmadd_pd(_mm_set1_pd(t), _mm_load_pd(p + 2), _mm_load_pd(p));
     __m128d high = _mm_fmadd_pd(_mm_set1_pd(t), _mm_load_pd(p + 6), _mm_load_pd(p + 4));
-    __m128d pair = _mm_fmadd_pd(_mm_set1_pd(s*s), high, low);
+    __m128d pair = _mm_fmadd_pd(_mm_set1_pd(s * s), high, low);
     double even = _mm_cvtsd_f64(pair);
     double odd = _mm_cvtsd_f64(_mm_unpackhi_pd(pair, pair));
-    DoubleBits result = {.value = __builtin_fma(s*x, odd, even*x)};
-    // Test the distance in binary64 significand units to a binary32 rounding
-    // boundary. Both endpoints of this window were checked over all inputs.
-    if ((((uint32_t)result.bits + 32768u) & 0xfffffffu) < 65536u)
-        return refine(x, result.value);
+    DoubleBits result = {.value = __builtin_fma(s * x, odd, even * x)};
+    // Only the [2, 4) magnitude range needs extra precision near a rounding boundary.
+    uint32_t near_boundary = ((uint32_t)result.bits + 32768u) & 0xfffffffu;
+    if (near_boundary < 65536u && mag >= 0x40000000u)
+        return refine_tail(x);
     return (float)result.value;
 }
