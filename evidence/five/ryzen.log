@@ -1,0 +1,100 @@
+Windows x64, Ryzen 9 9950X, GCC 16.1.0. Reference 89eeb28:fast_erff.c.
+Target is current scalar fast_erff time divided by five. Ratios are medians of paired observations.
+All measurements use one out-of-line binary32 -> binary32 call per element, FMA enabled, dynamic rounding, no fast math. Controls are calibration functions, not erf implementations.
+
+Same-RVA control. Both DLL function entry points have RVA 0x14d0. The control disassembles to c3 (ret).
+The caller uses sample, inputs, and Pin from the locked verify_erff.cpp. Each target gets its own chain masks so both visit identical inputs. Six processes, 21 alternating pairs per metric. TSC ticks/call.
+
+round 1
+same-rva-ret core latency cpu=4 current=39.1021 control=7.8306 target=7.8204 ratio=4.9829 p10=4.7125 p90=5.6603
+same-rva-ret core throughput cpu=4 current=15.8902 control=8.4574 target=3.1780 ratio=1.9167 p10=1.7050 p90=2.5880
+same-rva-ret all-exp latency cpu=4 current=19.3955 control=8.4844 target=3.8791 ratio=2.3471 p10=2.1047 p90=2.7656
+same-rva-ret all-exp throughput cpu=4 current=11.7519 control=8.1343 target=2.3504 ratio=1.4440 p10=1.3914 p90=1.5329
+round 2
+same-rva-ret core latency cpu=4 current=39.0224 control=7.8639 target=7.8045 ratio=4.9684 p10=4.6597 p90=5.2333
+same-rva-ret core throughput cpu=4 current=14.3969 control=8.1735 target=2.8794 ratio=1.7691 p10=1.5336 p90=1.9703
+same-rva-ret all-exp latency cpu=4 current=19.0088 control=8.4462 target=3.8018 ratio=2.3353 p10=2.0573 p90=2.7789
+same-rva-ret all-exp throughput cpu=4 current=11.8527 control=7.6758 target=2.3705 ratio=1.4453 p10=1.1501 p90=1.7512
+round 3
+same-rva-ret core latency cpu=4 current=39.2981 control=8.1537 target=7.8596 ratio=4.8179 p10=4.7080 p90=5.1200
+same-rva-ret core throughput cpu=4 current=14.6785 control=8.3385 target=2.9357 ratio=1.7646 p10=1.7268 p90=1.8665
+same-rva-ret all-exp latency cpu=4 current=18.9521 control=8.1949 target=3.7904 ratio=2.3216 p10=2.2350 p90=2.3595
+same-rva-ret all-exp throughput cpu=4 current=11.6564 control=7.7371 target=2.3313 ratio=1.4854 p10=1.2742 p90=1.7003
+round 4
+same-rva-ret core latency cpu=4 current=39.4559 control=8.3401 target=7.8912 ratio=4.7403 p10=4.5133 p90=5.1996
+same-rva-ret core throughput cpu=4 current=14.6755 control=8.1198 target=2.9351 ratio=1.7800 p10=1.7035 p90=2.2897
+same-rva-ret all-exp latency cpu=4 current=19.1672 control=8.2769 target=3.8334 ratio=2.3036 p10=2.2616 p90=2.5420
+same-rva-ret all-exp throughput cpu=4 current=11.6663 control=7.9406 target=2.3333 ratio=1.4841 p10=1.3049 p90=1.7945
+round 5
+same-rva-ret core latency cpu=4 current=38.6769 control=7.7947 target=7.7354 ratio=4.9834 p10=4.3157 p90=5.4534
+same-rva-ret core throughput cpu=4 current=14.2549 control=8.1656 target=2.8510 ratio=1.7251 p10=1.2289 p90=1.8232
+same-rva-ret all-exp latency cpu=4 current=19.3922 control=7.8105 target=3.8784 ratio=2.6873 p10=2.3007 p90=3.0547
+same-rva-ret all-exp throughput cpu=4 current=11.5915 control=7.8563 target=2.3183 ratio=1.4859 p10=1.3901 p90=1.7981
+round 6
+same-rva-ret core latency cpu=4 current=39.3472 control=8.0131 target=7.8694 ratio=4.9988 p10=4.5592 p90=5.7309
+same-rva-ret core throughput cpu=4 current=14.3030 control=7.8646 target=2.8606 ratio=1.8837 p10=1.6724 p90=2.0456
+same-rva-ret all-exp latency cpu=4 current=19.1224 control=7.7839 target=3.8245 ratio=2.4305 p10=2.2825 p90=2.5814
+same-rva-ret all-exp throughput cpu=4 current=11.3290 control=7.7200 target=2.2658 ratio=1.4746 p10=1.3482 p90=1.9589
+
+Independent control using the original, unchanged verify_erff.exe bench, in isolated directories. Every pair of DLLs contains the same function under cr_erff and fast_erff. The verifier checks output agreement; no such run counts as an erf correctness test or candidate speedup.
+cpu=4 round=1 both=pass_through: 8.4790 8.9910 8.8845 8.2035
+cpu=4 round=1 both=constant_zero: 8.6460 8.9025 8.7060 8.4335
+cpu=4 round=1 both=current: 40.6350 15.5695 20.7245 12.5420
+cpu=4 round=2 both=current: 40.5085 14.8055 19.7355 12.6840
+cpu=4 round=2 both=constant_zero: 8.5395 8.3190 8.2505 8.2725
+cpu=4 round=2 both=pass_through: 8.8035 8.8195 8.9945 8.3400
+cpu=4 round=3 both=pass_through: 8.7535 8.3400 8.4480 8.3340
+cpu=4 round=3 both=constant_zero: 8.4005 9.0670 8.7040 8.4670
+cpu=4 round=3 both=current: 40.5005 16.0595 19.6535 12.6655
+cpu=4 round=4 both=current: 40.5000 15.4010 20.0155 12.1875
+cpu=4 round=4 both=constant_zero: 8.1680 8.6785 8.8535 8.4620
+cpu=4 round=4 both=pass_through: 8.4875 8.6320 8.6100 8.5360
+cpu=4 round=5 both=pass_through: 8.7280 8.6090 8.6765 8.4300
+cpu=4 round=5 both=constant_zero: 8.7930 8.6415 8.4220 7.9125
+cpu=4 round=5 both=current: 40.5550 14.7535 20.1170 11.9160
+cpu=4 round=6 both=current: 40.2445 15.6610 20.1110 12.2140
+cpu=4 round=6 both=constant_zero: 8.5455 8.1080 8.0665 8.8045
+cpu=4 round=6 both=pass_through: 8.7175 8.7535 8.5390 8.7665
+cpu=20 round=1 both=pass_through: 6.8470 6.7440 6.9305 8.3100
+cpu=20 round=1 both=constant_zero: 6.8695 7.1420 6.7815 8.5295
+cpu=20 round=1 both=current: 41.3440 8.8850 21.2620 8.7015
+cpu=20 round=2 both=current: 41.2665 15.3705 20.6720 8.9365
+cpu=20 round=2 both=constant_zero: 7.4755 7.5020 6.8980 6.8485
+cpu=20 round=2 both=pass_through: 6.7915 6.7685 7.9175 6.7920
+cpu=20 round=3 both=pass_through: 6.8545 6.9305 6.7845 6.7340
+cpu=20 round=3 both=constant_zero: 7.0075 6.8485 6.9295 6.7255
+cpu=20 round=3 both=current: 41.0250 14.4585 20.6640 9.0325
+cpu=20 round=4 both=current: 40.9850 9.2675 21.5020 8.7750
+cpu=20 round=4 both=constant_zero: 7.6615 6.9015 6.8290 6.7760
+cpu=20 round=4 both=pass_through: 6.9910 6.9175 6.8940 6.7860
+cpu=20 round=5 both=pass_through: 7.0785 6.9725 6.9120 6.8390
+cpu=20 round=5 both=constant_zero: 6.9180 8.0775 7.0750 6.9905
+cpu=20 round=5 both=current: 42.1090 9.1605 21.3440 8.7275
+cpu=20 round=6 both=current: 41.5135 9.2455 21.6685 8.9770
+cpu=20 round=6 both=constant_zero: 7.8050 8.8175 6.8995 6.8375
+cpu=20 round=6 both=pass_through: 6.8300 6.8455 6.9875 7.1415
+Column order: core latency, core throughput, all finite exponents latency, all finite exponents throughput. Each value averages the two same-function process medians.
+
+Screened actual erf candidates. Each passed 50,331,648 signed inputs per mode for 1/2 <= |x| < 4 using the locked verifier. Timings use six processes, each with 21 alternating pairs, against 89eeb28 in the direct before/after harness. Values are the medians of the six process speedups in the same four-column order.
+block4: 0.9346 0.6839 1.0320 1.0013
+block5: 0.9838 0.6816 1.0353 0.9968
+fixed: 0.9958 0.6272 1.0186 0.9936
+fma_pair: 0.9890 1.0199 0.7298 1.0536
+global19: 0.7709 0.3567 0.9729 0.8440
+global23: 0.8937 0.6373 0.9717 0.8639
+input_min: 0.9833 1.0099 0.6483 0.9097
+magnitude_min: 0.9826 1.0067 0.6464 0.9144
+select_proxy: 0.9885 0.9228 0.9705 0.8645
+spline: 0.7938 0.7387 1.0232 1.0165
+spline_fine: 0.8649 0.8030 1.0360 1.0078
+split16: 0.7833 0.6046 0.9433 0.8914
+split_large: 0.9908 0.8671 1.0333 1.0095
+split_tiny: 0.9916 0.8782 1.0291 1.0081
+
+Exact rerun with python erff-audit/windows_call_controls.py 4 20. Values are medians of six processes in the same four-column order.
+4 identity 8.3597 8.3537 8.2695 8.4688
+4 zero 8.3637 8.7250 8.6387 8.5460
+4 reference 39.7848 15.3155 20.1457 12.0905
+20 identity 7.1275 6.9448 7.2068 7.1082
+20 zero 7.1410 7.4147 6.9895 6.9270
+20 reference 41.0877 10.2695 21.0862 8.8745

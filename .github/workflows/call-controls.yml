@@ -1,0 +1,43 @@
+name: AArch64 scalar call controls
+on:
+  push:
+    branches: [codex/portable-erff]
+    paths: ['erff-audit/arm_call_controls.c', 'erff-audit/call_control_kernels.c', '.github/workflows/call-controls.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    runs-on: ubuntu-24.04-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and inspect native control functions
+        run: |
+          uname -m | grep -x aarch64
+          gcc --version
+          lscpu
+          flags=(-std=c11 -O3 -march=native -frounding-math -fno-fast-math -ffp-contract=on -fsignaling-nans -fopenmp -fno-lto)
+          gcc "${flags[@]}" -c erff-audit/arm_call_controls.c -o harness.o
+          gcc "${flags[@]}" -c erff-audit/call_control_kernels.c -o controls.o
+          gcc "${flags[@]}" -c fast_erff.c -o current.o
+          gcc "${flags[@]}" -c baseline/erff.c -o reference.o
+          gcc "${flags[@]}" harness.o controls.o current.o reference.o -lm -o arm_call_controls
+          objdump -d --no-show-raw-insn --disassemble=control_identity arm_call_controls | tee identity.asm
+          objdump -d --no-show-raw-insn --disassemble=control_zero arm_call_controls
+          # Some toolchains add a BTI landing pad at ABI entry points.
+          instructions=$(awk '/^[[:space:]]*[[:xdigit:]]+:/ {print $2}' identity.asm)
+          [[ "$instructions" == ret || "$instructions" == $'bti\nret' ]]
+      - name: Six paired rounds on one CPU
+        run: |
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          echo "pinned_cpu=$cpu"
+          taskset -c "$cpu" ./arm_call_controls | tee call-controls.log | grep -v '^pair '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: call-controls
+          path: call-controls.log
