@@ -27,6 +27,7 @@ jobs:
           gcc "${flags[@]}" -c fast_erff.c -o current.o
           gcc "${flags[@]}" -c baseline/erff.c -o reference.o
           gcc "${flags[@]}" harness.o controls.o current.o reference.o -lm -o arm_call_controls
+          objdump -dr --no-show-raw-insn harness.o > timing.asm
           objdump -d --no-show-raw-insn --disassemble=control_identity arm_call_controls | tee identity.asm
           objdump -d --no-show-raw-insn --disassemble=control_zero arm_call_controls
           # Some toolchains add a BTI landing pad at ABI entry points.
@@ -40,4 +41,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: call-controls
-          path: call-controls.log
+          path: |
+            call-controls.log
+            timing.asm
