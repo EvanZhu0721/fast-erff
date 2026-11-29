@@ -1,0 +1,49 @@
+Scalar timing-loop audit
+Native AArch64 run https://github.com/EvanZhu0721/fast-erff/actions/runs/46266670961
+The call-controls artifact contains the full GCC harness.o disassembly and all 1,008 paired timings. The erf kernel is identical to 89eeb28.
+
+AArch64 timed inner loops from time_kernel; offsets in harness.o.
+7ac:	blr	x20
+7b0:	ldr	w0, [x19], #4
+7b4:	fmov	s1, w0
+7b8:	eor	v0.8b, v1.8b, v0.8b
+7bc:	cmp	x21, x19
+7c0:	b.ne	7ac <time_kernel+0x8c>
+868:	ldr	s0, [x21, x19, lsl #2]
+86c:	blr	x20
+870:	str	s0, [x22, w19, sxtw #2]
+874:	add	x19, x19, #0x1
+878:	cmp	x19, #0xff0
+87c:	b.ne	868 <time_kernel+0x148>
+
+Ryzen timed inner loops, strict locked verify_erff.exe, UCRT64 GCC 16.1.0.
+140002170:	mov    ebx,DWORD PTR [r14]
+140002173:	vmovd  xmm0,ecx
+140002177:	add    r14,0x4
+14000217b:	call   rdi
+14000217d:	vmovd  ecx,xmm0
+140002181:	xor    ecx,ebx
+140002183:	cmp    rbp,r14
+140002186:	jne    140002170
+1400021f0:	mov    rax,QWORD PTR [r14]
+1400021f3:	vmovss xmm0,DWORD PTR [rax+rbx*1]
+1400021f8:	call   rdi
+1400021fa:	vmovss DWORD PTR [rbp+rbx*1+0x0],xmm0
+140002200:	add    rbx,0x4
+140002204:	cmp    rbx,0x3fc0
+14000220b:	jne    1400021f0
+
+Repeated six-round Arm results. Columns: distribution, metric, current ns/call, identity ns/call, target ns/call (current/5), median paired ratio.
+uniform[-4,4) latency 10.0574 1.7657 2.0115 5.6918
+uniform[-4,4) throughput 3.6811 1.7658 0.7362 2.0826
+all-finite-exp latency 5.4461 1.7657 1.0892 3.0793
+all-finite-exp throughput 3.1192 1.7658 0.6238 1.7628
+
+The throughput loop has one indirect call and one return per element plus (N-1) taken loop backedges for N=4,080*32 calls. A taken-branch peak of two per core cycle gives only (3N-1)/(2N) = 1.499996 core cycles/call for those instructions. Additional inner branches are implementation-dependent.
+At the published 3.4 GHz nominal Cobalt 100 frequency this corresponds to about 0.441 ns/call. The frequency was not measured during this run. Neither this bound nor an identity-function timing proves that the measured time of ret is an architectural minimum.
+The Arm latency loop moves the precomputed mask into an SIMD register and XORs it with the result in v0. Adding two cross-register-file moves to the result dependency chain would overstate its cost.
+Arm Neoverse N2 Software Optimization Guide, issue 4.0, table 3-2: https://documentation-service.arm.com/static/66880cb69082ad344b14c33d#page=16
+Arm Hot Chips 33 N2 presentation, slides 11 and 13: https://hc33.hotchips.org/assets/program/conference/day1/20210818_Hotchips_NeoverseN2.pdf#page=11
+AMD Software Optimization Guide for Zen 5, section 2.9.7: https://docs.amd.com/v/u/en-US/58455_1.00
+GitHub runner family: https://github.blog/changelog/2025-01-16-linux-arm64-hosted-runners-now-available-for-free-in-public-repositories-public-preview/
+Microsoft Cobalt 100 nominal frequency: https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/cobalt-overview

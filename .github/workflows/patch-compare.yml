@@ -1,0 +1,72 @@
+name: Signed saturation / AArch64
+on:
+  push:
+    branches: [codex/portable-erff]
+    paths: ['evidence/five/signed-saturation.patch', '.github/workflows/patch-compare.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  arm:
+    name: Signed saturation / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [RN, RZ, RU, RD]
+    defaults:
+      run:
+        shell: bash
+    env:
+      MODE: ${{ matrix.mode }}
+      CFLAGS: -std=c11 -O3 -march=native -frounding-math -fno-fast-math -fsignaling-nans -fopenmp
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the experimental patch
+        run: |
+          uname -m | grep -x aarch64
+          git show HEAD:fast_erff.c > current.c
+          git apply evidence/five/signed-saturation.patch
+          { git rev-parse HEAD; lscpu; gcc --version; } | tee host.log
+      - name: Six paired rounds against the current kernel
+        if: matrix.mode == 'RN'
+        run: |
+          gcc $CFLAGS -ffp-contract=on -Dfast_erff=cr_erff -c current.c -o current.o
+          gcc $CFLAGS -ffp-contract=on erff-audit/native_compare.c fast_erff.c current.o -lm -o native_bench
+          for round in {1..6}; do
+            echo "round=$round baseline=current candidate=signed-saturation"
+            ./native_bench --bench
+          done | tee bench.log
+      - name: Compare all FP32 return bits, exceptions and errno with CORE-MATH
+        run: |
+          gcc $CFLAGS -ffp-contract=off -DCORE_MATH_SUPPORT_ERRNO erff-audit/native_compare.c fast_erff.c baseline/erff.c -lm -o native_compare
+          OMP_NUM_THREADS=$(nproc) ./native_compare "$MODE" | tee exhaustive.log
+      - name: Check boundary and stratified inputs against upstream MPFR
+        if: matrix.mode == 'RN'
+        env:
+          UPSTREAM: b464d7d0280f4c5091b8d2fff80b6cb03ab1d37f
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libmpfr-dev
+          git init -q upstream
+          git -C upstream fetch -q --depth 1 https://gitlab.inria.fr/core-math/core-math.git "$UPSTREAM"
+          git -C upstream checkout -q FETCH_HEAD
+          erf=upstream/src/binary32/erf
+          support=upstream/src/binary32/support
+          cmp baseline/erff.c "$erf/erff.c"
+          python3 erff-audit/export_upstream.py candidate.c
+          for contraction in on off; do
+            echo "contraction=$contraction"
+            gcc $CFLAGS -ffp-contract=$contraction -DCORE_MATH_SUPPORT_ERRNO -DCORE_MATH_CHECK_INEXACT -I"$erf" -I"$support" erff-audit/upstream_cases.c "$erf/erff_mpfr.c" candidate.c -lmpfr -lgmp -lm -o upstream_cases
+            ./upstream_cases
+          done | tee mpfr.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-saturation-${{ matrix.mode }}
+          path: |
+            host.log
+            bench.log
+            exhaustive.log
+            mpfr.log
