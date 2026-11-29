@@ -1,0 +1,135 @@
+Ryzen 9 9950X, Windows x64, GCC 16.1.0. Previous fast_erff = 89eeb28. TSC ticks/call.
+One caller, one DLL, eight single-instruction ret controls. Function entry offsets are modulo 64 bytes.
+The compiled erf kernel, the locked throughput loop, and both input distributions are identical across offsets.
+The caller checks function address alignment. Six processes rotate offsets, each taking 21 alternating pairs per distribution.
+For each offset the four numbers are medians of six process medians. Ratio uses paired observations.
+
+From a disposable build directory two levels below the repository root, with UCRT64 GCC on PATH:
+git show 89eeb28:fast_erff.c > reference.c  (write source as UTF-8)
+g++ -O3 -fno-fast-math -mfma -frounding-math -DBUILD_RETURN_CONTROLS -c ../../erff-audit/return_placement.cpp -o returns.o
+gcc -O3 -fno-fast-math -mfma -frounding-math -shared reference.c returns.o -o controls.dll
+g++ -O3 -fno-fast-math -mfma -frounding-math -std=c++20 ../../erff-audit/return_placement.cpp -lmpfr -lgmp -o placement.exe
+Run placement.exe with arguments 1 through 6 in separate high-priority processes.
+objdump -d -C -Mintel placement.exe: main loads &erff_bench::sample (0x1400015b0). The throughput loop calls rdi at 0x140001698.
+objdump -d controls.dll: all eight ret_N entry symbols start with opcode c3.
+All reported times include work in the locked caller. An observed ret cost is an empirical control; it is not a lower bound proved for all possible kernels.
+
+core      entry= 0 current=11.0667 return=6.5477 five_target=2.2134 ratio=1.6271
+core      entry= 8 current=12.7623 return=7.1574 five_target=2.5525 ratio=1.7312
+core      entry=16 current=11.0912 return=6.6582 five_target=2.2183 ratio=1.6364
+core      entry=24 current=10.7942 return=6.4419 five_target=2.1589 ratio=1.6275
+core      entry=32 current=11.7080 return=6.8294 five_target=2.3416 ratio=1.7576
+core      entry=40 current=12.9181 return=7.0579 five_target=2.5836 ratio=1.7792
+core      entry=48 current=13.0485 return=6.6945 five_target=2.6097 ratio=1.7472
+core      entry=56 current=13.0624 return=6.8022 five_target=2.6125 ratio=1.8009
+exponents entry= 0 current=9.9996 return=6.9786 five_target=1.9999 ratio=1.3992
+exponents entry= 8 current=10.2479 return=6.8579 five_target=2.0496 ratio=1.4362
+exponents entry=16 current=9.7035 return=6.8204 five_target=1.9407 ratio=1.4112
+exponents entry=24 current=10.4231 return=6.5607 five_target=2.0846 ratio=1.4548
+exponents entry=32 current=11.1288 return=7.6063 five_target=2.2258 ratio=1.4137
+exponents entry=40 current=10.5544 return=6.9976 five_target=2.1109 ratio=1.4073
+exponents entry=48 current=10.5922 return=7.1234 five_target=2.1185 ratio=1.4493
+exponents entry=56 current=10.6889 return=7.1816 five_target=2.1378 ratio=1.4043
+
+round=1 logical_cpu=4 tsc_GHz=4.2995
+offset=8 dist=core current=13.3545 return=7.2595 five_target=2.6709 ratio=1.8575
+offset=8 dist=exponents current=10.6008 return=7.0876 five_target=2.1202 ratio=1.4991
+offset=32 dist=core current=11.3241 return=6.3772 five_target=2.2648 ratio=1.7152
+offset=32 dist=exponents current=11.2671 return=8.1429 five_target=2.2534 ratio=1.3831
+offset=56 dist=core current=13.2969 return=7.3699 five_target=2.6594 ratio=1.7297
+offset=56 dist=exponents current=10.7806 return=7.1291 five_target=2.1561 ratio=1.4262
+offset=16 dist=core current=11.1689 return=6.6002 five_target=2.2338 ratio=1.6860
+offset=16 dist=exponents current=11.2562 return=7.9196 five_target=2.2512 ratio=1.4224
+offset=40 dist=core current=12.6635 return=7.5751 five_target=2.5327 ratio=1.7807
+offset=40 dist=exponents current=11.1844 return=7.9275 five_target=2.2369 ratio=1.4061
+offset=0 dist=core current=9.1849 return=6.3565 five_target=1.8370 ratio=1.4635
+offset=0 dist=exponents current=10.0261 return=6.3644 five_target=2.0052 ratio=1.4055
+offset=24 dist=core current=7.8530 return=6.0696 five_target=1.5706 ratio=1.2939
+offset=24 dist=exponents current=10.8290 return=7.5523 five_target=2.1658 ratio=1.4142
+offset=48 dist=core current=8.4907 return=6.2768 five_target=1.6981 ratio=1.3151
+offset=48 dist=exponents current=10.9799 return=7.8912 five_target=2.1960 ratio=1.3822
+round=2 logical_cpu=4 tsc_GHz=4.2997
+offset=16 dist=core current=8.6310 return=6.3446 five_target=1.7262 ratio=1.3730
+offset=16 dist=exponents current=8.3652 return=6.2468 five_target=1.6730 ratio=1.3039
+offset=40 dist=core current=8.9155 return=6.2656 five_target=1.7831 ratio=1.3226
+offset=40 dist=exponents current=7.9762 return=6.0614 five_target=1.5952 ratio=1.2857
+offset=0 dist=core current=9.9171 return=6.3143 five_target=1.9834 ratio=1.5293
+offset=0 dist=exponents current=11.0619 return=7.8774 five_target=2.2124 ratio=1.4093
+offset=24 dist=core current=11.7239 return=6.3080 five_target=2.3448 ratio=1.8123
+offset=24 dist=exponents current=10.2026 return=6.5808 five_target=2.0405 ratio=1.5626
+offset=48 dist=core current=12.4975 return=6.5505 five_target=2.4995 ratio=1.8680
+offset=48 dist=exponents current=11.0500 return=7.7878 five_target=2.2100 ratio=1.4587
+offset=8 dist=core current=13.9065 return=8.0282 five_target=2.7813 ratio=1.7634
+offset=8 dist=exponents current=8.1583 return=6.6908 five_target=1.6317 ratio=1.2840
+offset=32 dist=core current=9.7465 return=6.6782 five_target=1.9493 ratio=1.4921
+offset=32 dist=exponents current=10.7928 return=6.9055 five_target=2.1586 ratio=1.5215
+offset=56 dist=core current=13.0854 return=6.7675 five_target=2.6171 ratio=1.9069
+offset=56 dist=exponents current=11.0243 return=7.8428 five_target=2.2049 ratio=1.3952
+round=3 logical_cpu=4 tsc_GHz=4.2997
+offset=24 dist=core current=9.8644 return=6.5758 five_target=1.9729 ratio=1.4929
+offset=24 dist=exponents current=11.0095 return=7.8827 five_target=2.2019 ratio=1.3948
+offset=48 dist=core current=13.6183 return=7.8211 five_target=2.7237 ratio=1.7310
+offset=48 dist=exponents current=8.8049 return=6.3080 five_target=1.7610 ratio=1.3348
+offset=8 dist=core current=7.9545 return=6.1457 five_target=1.5909 ratio=1.2946
+offset=8 dist=exponents current=9.4553 return=6.4039 five_target=1.8911 ratio=1.4862
+offset=32 dist=core current=9.8561 return=6.3910 five_target=1.9712 ratio=1.4735
+offset=32 dist=exponents current=8.7426 return=6.2326 five_target=1.7485 ratio=1.4086
+offset=56 dist=core current=10.1842 return=6.6229 five_target=2.0368 ratio=1.6022
+offset=56 dist=exponents current=10.8491 return=7.7552 five_target=2.1698 ratio=1.3916
+offset=16 dist=core current=11.7535 return=6.7161 five_target=2.3507 ratio=1.7315
+offset=16 dist=exponents current=9.8334 return=6.6180 five_target=1.9667 ratio=1.5278
+offset=40 dist=core current=13.0772 return=7.0007 five_target=2.6154 ratio=1.7754
+offset=40 dist=exponents current=10.8864 return=7.5961 five_target=2.1773 ratio=1.4085
+offset=0 dist=core current=9.0542 return=6.5063 five_target=1.8108 ratio=1.3868
+offset=0 dist=exponents current=8.7795 return=6.8172 five_target=1.7559 ratio=1.2899
+round=4 logical_cpu=4 tsc_GHz=4.2997
+offset=32 dist=core current=13.2873 return=7.2398 five_target=2.6575 ratio=1.8052
+offset=32 dist=exponents current=11.3656 return=8.1010 five_target=2.2731 ratio=1.4060
+offset=56 dist=core current=10.2580 return=6.5475 five_target=2.0516 ratio=1.5667
+offset=56 dist=exponents current=9.7718 return=6.6176 five_target=1.9544 ratio=1.3791
+offset=16 dist=core current=8.5720 return=6.4072 five_target=1.7144 ratio=1.3155
+offset=16 dist=exponents current=8.5921 return=6.3838 five_target=1.7184 ratio=1.3281
+offset=40 dist=core current=16.5782 return=6.3947 five_target=3.3156 ratio=2.5270
+offset=40 dist=exponents current=8.8622 return=6.3354 five_target=1.7724 ratio=1.3459
+offset=0 dist=core current=16.8338 return=6.5890 five_target=3.3668 ratio=2.5162
+offset=0 dist=exponents current=9.9731 return=7.1400 five_target=1.9946 ratio=1.4294
+offset=24 dist=core current=13.9095 return=7.9449 five_target=2.7819 ratio=1.7622
+offset=24 dist=exponents current=9.8295 return=6.3173 five_target=1.9659 ratio=1.5585
+offset=48 dist=core current=13.5995 return=8.0487 five_target=2.7199 ratio=1.6929
+offset=48 dist=exponents current=10.7256 return=7.3360 five_target=2.1451 ratio=1.4569
+offset=8 dist=core current=11.9571 return=6.9101 five_target=2.3914 ratio=1.7260
+offset=8 dist=exponents current=10.9104 return=6.9575 five_target=2.1821 ratio=1.4543
+round=5 logical_cpu=4 tsc_GHz=4.2996
+offset=40 dist=core current=13.7497 return=7.2912 five_target=2.7499 ratio=1.8964
+offset=40 dist=exponents current=10.9855 return=7.2895 five_target=2.1971 ratio=1.4439
+offset=0 dist=core current=12.2163 return=6.9628 five_target=2.4433 ratio=1.7759
+offset=0 dist=exponents current=10.8481 return=7.8086 five_target=2.1696 ratio=1.3928
+offset=24 dist=core current=13.4665 return=7.4934 five_target=2.6933 ratio=1.7887
+offset=24 dist=exponents current=10.6436 return=6.5406 five_target=2.1287 ratio=1.4954
+offset=48 dist=core current=13.8373 return=6.7158 five_target=2.7675 ratio=2.0497
+offset=48 dist=exponents current=10.4589 return=6.9108 five_target=2.0918 ratio=1.4885
+offset=8 dist=core current=13.5860 return=8.0991 five_target=2.7172 ratio=1.6788
+offset=8 dist=exponents current=10.9799 return=7.8349 five_target=2.1960 ratio=1.4147
+offset=32 dist=core current=13.9348 return=7.5178 five_target=2.7870 ratio=1.8000
+offset=32 dist=exponents current=11.1439 return=7.5016 five_target=2.2288 ratio=1.4188
+offset=56 dist=core current=13.8242 return=7.2763 five_target=2.7648 ratio=1.8720
+offset=56 dist=exponents current=10.5972 return=7.1308 five_target=2.1194 ratio=1.4871
+offset=16 dist=core current=11.0135 return=6.8429 five_target=2.2027 ratio=1.5868
+offset=16 dist=exponents current=9.5736 return=7.0227 five_target=1.9147 ratio=1.4000
+round=6 logical_cpu=4 tsc_GHz=4.2997
+offset=48 dist=core current=12.1379 return=6.6733 five_target=2.4276 ratio=1.7634
+offset=48 dist=exponents current=10.2803 return=6.8963 five_target=2.0561 ratio=1.4418
+offset=8 dist=core current=12.1702 return=7.0553 five_target=2.4340 ratio=1.7364
+offset=8 dist=exponents current=9.8950 return=6.7583 five_target=1.9790 ratio=1.4181
+offset=32 dist=core current=12.0918 return=6.9806 five_target=2.4184 ratio=1.8116
+offset=32 dist=exponents current=11.1136 return=7.7111 five_target=2.2227 ratio=1.4535
+offset=56 dist=core current=13.0393 return=6.8370 five_target=2.6079 ratio=1.8810
+offset=56 dist=exponents current=9.9902 return=7.2325 five_target=1.9980 ratio=1.4135
+offset=16 dist=core current=13.8498 return=7.9634 five_target=2.7700 ratio=1.7365
+offset=16 dist=exponents current=10.6357 return=7.3541 five_target=2.1271 ratio=1.4330
+offset=40 dist=core current=12.7590 return=7.1150 five_target=2.5518 ratio=1.7776
+offset=40 dist=exponents current=10.2224 return=6.7056 five_target=2.0445 ratio=1.5107
+offset=0 dist=core current=13.5808 return=7.3241 five_target=2.7162 ratio=1.7248
+offset=0 dist=exponents current=9.6463 return=6.6440 five_target=1.9293 ratio=1.3907
+offset=24 dist=core current=8.1435 return=6.1519 five_target=1.6287 ratio=1.3366
+offset=24 dist=exponents current=7.9844 return=6.1048 five_target=1.5969 ratio=1.3052

@@ -1,0 +1,42 @@
+AMD Ryzen 9 9950X, pinned CPU 4, Windows UCRT64 GCC/G++ 16.1.0.
+Reference: git show 89eeb28:fast_erff.c. Kernel flags: -O3 -fno-fast-math -mfma -frounding-math; the C++ experiments also use -std=gnu++20.
+The 16 complete sources are in screen-sources.zip. The filenames match the row labels.
+Each kernel was compiled in a separate translation unit and loaded as fast_erff from a DLL.
+Locked verify_erff.cpp: verify.exe candidate 0x3f000000 0x40800000 10, 50331648 signed inputs per mode.
+To replay from Windows with UCRT64 on PATH, use an empty working directory and a build subdirectory. Run the following builds there (ROOT is the checkout).
+gcc -O3 -fno-fast-math -mfma -frounding-math -shared ROOT/baseline/erff.c -o build/coremath.dll
+git show 89eeb28:fast_erff.c > previous.c  (write source as UTF-8)
+gcc -O3 -fno-fast-math -mfma -frounding-math -shared previous.c -o build/previous.dll
+gcc -O3 -fno-fast-math -mfma -frounding-math -shared SOURCE.c -o build/candidate.dll  (use g++ -std=gnu++20 for a .cpp source)
+g++ -std=c++20 -O3 -fno-fast-math -mfma -frounding-math ROOT/verify_erff.cpp -lmpfr -lgmp -o verify.exe
+g++ -std=c++20 -O3 -fno-fast-math -mfma -frounding-math ROOT/erff-audit/compare_previous.cpp -lmpfr -lgmp -o direct.exe
+Run verify.exe candidate 0x3f000000 0x40800000 10, then run direct.exe six times.
+Timing: erff-audit/compare_previous.cpp, 6 independent processes per candidate, 21 alternating pairs per metric per process.
+Columns: candidate, errors across four partial scans, six-round median speedups (core latency, core throughput, all-exponent latency, all-exponent throughput), rounds with all four speedups >=5.
+
+half_*: retain existing 1728 B coefficients; add 56 packed 32-bit entries on [3.5625,4). Each stores the half-ULP cell at bin start and the first input crossing the next cell boundary.
+For each cell k=floor(erfc(abs(x))*2^25), use signed interior proxy 1-(2*k+1)*2^-26. Entries were constructed by 70-decimal-digit bisection. i/f construct the proxy from integer bits / FP64 arithmetic.
+after/nested controls the position of the range check. base/sign chooses the reference / experimental sign-specific saturation for larger x. Total lookup array size 1952 bytes.
+four_lanes / two_lanes: C11 loops retain each fused operation. GCC emits seven scalar FMA operations for the primary polynomial.
+quartic / staged: four- or three-degree first stage, followed by a fifth-degree Chebyshev correction when close to a rounding boundary, then a slow path. Static table sizes in each are 2048 bytes.
+pair / quad / layout: scalar API using std::experimental::fixed_size_simd<double,N> within one polynomial; layout rearranges coefficient rows. Explicit lane-wise fma was emitted as scalar FMA.
+*_mul uses vector multiply-add expressions under the same flags. objdump shows three packed FMA instructions in pair_mul and two in quad_mul and layout_mul. This is a build-specific observation.
+
+half_base_i_after      0   0.9500 0.7611 0.9973 1.0002   0/6
+half_base_i_nested     0   0.9596 0.7336 0.9929 0.9772   0/6
+half_sign_i_after      0   0.9484 0.7353 2.3353 1.0000   0/6
+half_sign_i_nested     0   0.9415 0.6932 2.2093 0.9790   0/6
+half_base_f_after      0   0.9070 0.7357 0.9967 1.0000   0/6
+half_sign_f_after      0   0.9044 0.7385 2.3666 1.0001   0/6
+four_lanes             0   0.9918 0.8659 0.9915 0.9895   0/6
+two_lanes              0   0.9997 1.0001 0.9990 1.0005   0/6
+quartic                0   0.8079 0.6590 1.0264 0.7670   0/6
+staged                 0   0.8547 0.7098 1.0280 1.0034   0/6
+pair                   0   0.9805 0.9015 0.9980 0.9967   0/6
+pair_mul               0   1.0113 0.9840 1.0079 1.0116   0/6
+quad                   0   0.9909 0.8991 0.9977 0.9958   0/6
+quad_mul               0   0.8858 0.9990 0.9738 1.0003   0/6
+layout                 0   0.9793 0.9007 0.9979 1.0000   0/6
+layout_mul             0   0.9568 0.9707 0.9920 0.9883   0/6
+
+These are screening results over the specified interval. No experimental kernel in this batch met the timing gate for release.
