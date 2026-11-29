@@ -1,0 +1,53 @@
+Ryzen 9 9950X. Supplementary latency diagnostic for the sign-specific saturation experiment.
+The DLLs are the same two binaries measured in signed-ryzen.log. No candidate or reference code changes.
+4,080 uses the exact locked sequence. Each longer sequence repeats the input multiset and shuffles it once before timing.
+The four cases therefore have the same fraction of every input value. Both kernels use the same permutation and mask stream.
+$ g++ -O3 -fno-fast-math -mfma -frounding-math ../../erff-audit/saturation_period.cpp -lmpfr -lgmp -o period.exe
+
+Six-round median of paired ratios by permutation period:
+period 4080: 2.3757x  [min 1.5337 max 2.4004]
+period 16320: 0.7746x  [min 0.7679 max 0.7884]
+period 65280: 0.9894x  [min 0.9440 max 1.0049]
+period 130560: 0.9942x  [min 0.9761 max 1.0251]
+
+round=1
+diagnostic all-exponent latency, cpu=4, 32 laps, 21 alternating pairs
+chain_period=4080 previous_tsc=18.4025 candidate_tsc=7.6926 ratio=2.3937 p10=1.4987 p90=2.4071
+chain_period=16320 previous_tsc=21.3434 candidate_tsc=28.9174 ratio=0.7679 p10=0.7289 p90=0.8307
+chain_period=65280 previous_tsc=32.6356 candidate_tsc=34.7397 ratio=0.9440 p10=0.8579 p90=1.0831
+chain_period=130560 previous_tsc=34.4317 candidate_tsc=35.3651 ratio=0.9761 p10=0.9035 p90=1.0590
+
+round=2
+diagnostic all-exponent latency, cpu=4, 32 laps, 21 alternating pairs
+chain_period=4080 previous_tsc=17.5613 candidate_tsc=11.4667 ratio=1.5337 p10=1.4782 p90=1.5475
+chain_period=16320 previous_tsc=20.9309 candidate_tsc=27.8074 ratio=0.7819 p10=0.7205 p90=0.8344
+chain_period=65280 previous_tsc=32.3394 candidate_tsc=33.1603 ratio=0.9755 p10=0.8924 p90=1.1083
+chain_period=130560 previous_tsc=34.2691 candidate_tsc=34.0524 ratio=1.0028 p10=0.9435 p90=1.0524
+
+round=3
+diagnostic all-exponent latency, cpu=4, 32 laps, 21 alternating pairs
+chain_period=4080 previous_tsc=18.1996 candidate_tsc=7.6281 ratio=2.3833 p10=2.1974 p90=2.4046
+chain_period=16320 previous_tsc=21.0465 candidate_tsc=25.9901 ratio=0.7750 p10=0.6940 p90=1.0809
+chain_period=65280 previous_tsc=33.1572 candidate_tsc=32.2622 ratio=1.0049 p10=0.9111 p90=1.0884
+chain_period=130560 previous_tsc=34.1084 candidate_tsc=34.6983 ratio=0.9788 p10=0.9249 p90=1.0247
+
+round=4
+diagnostic all-exponent latency, cpu=4, 32 laps, 21 alternating pairs
+chain_period=4080 previous_tsc=18.5187 candidate_tsc=7.7954 ratio=2.3681 p10=1.5574 p90=2.3988
+chain_period=16320 previous_tsc=21.5041 candidate_tsc=28.3754 ratio=0.7741 p10=0.6746 p90=1.1220
+chain_period=65280 previous_tsc=34.3783 candidate_tsc=34.3456 ratio=1.0048 p10=0.9410 p90=1.0814
+chain_period=130560 previous_tsc=35.3440 candidate_tsc=35.1018 ratio=1.0038 p10=0.9408 p90=1.0514
+
+round=5
+diagnostic all-exponent latency, cpu=4, 32 laps, 21 alternating pairs
+chain_period=4080 previous_tsc=17.9723 candidate_tsc=11.5645 ratio=1.5353 p10=1.4478 p90=2.4016
+chain_period=16320 previous_tsc=21.1272 candidate_tsc=28.6393 ratio=0.7737 p10=0.7312 p90=0.8493
+chain_period=65280 previous_tsc=33.0869 candidate_tsc=33.8946 ratio=0.9785 p10=0.9203 p90=1.0890
+chain_period=130560 previous_tsc=33.9217 candidate_tsc=33.1969 ratio=1.0251 p10=0.9510 p90=1.0687
+
+round=6
+diagnostic all-exponent latency, cpu=4, 32 laps, 21 alternating pairs
+chain_period=4080 previous_tsc=17.9308 candidate_tsc=7.4641 ratio=2.4004 p10=2.3293 p90=2.4092
+chain_period=16320 previous_tsc=20.1922 candidate_tsc=26.9883 ratio=0.7884 p10=0.7268 p90=0.9238
+chain_period=65280 previous_tsc=32.4309 candidate_tsc=32.4778 ratio=1.0003 p10=0.9020 p90=1.0850
+chain_period=130560 previous_tsc=33.7059 candidate_tsc=34.0134 ratio=0.9856 p10=0.9562 p90=1.0478

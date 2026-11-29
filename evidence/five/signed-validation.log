@@ -1,0 +1,192 @@
+Windows x64 | AMD Ryzen 9 9950X 16-Core Processor | MSYS2 UCRT64 | default errno configuration
+Candidate = ad9a6f6822a9db0a2b53a244a0d4bf58e4a37999:fast_erff.c + evidence/five/signed-saturation.patch (source diff verified)
+git diff --exit-code erff-verifier-v1 -- verify_erff.cpp baseline/erff.c build.ps1 erff-baseline.log  [exit 0]
+Only the build directory contains the compiled kernels and verification executables. Each profile was compiled and executed separately.
+
+[strict]
+Kernel and locked verifier flags: -O3 -fno-fast-math -mfma -frounding-math
+Independent pair and exception harness flags: -O3 -fno-fast-math -mfma -frounding-math
+OMP_NUM_THREADS=8 for flags.c. Oracle and pair use all available logical CPUs.
+$ build/verify_erff.exe baseline
+kernel=baseline compiler=16.1.0 MPFR=4.2.2
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=4.799
+$ build/verify_erff.exe candidate
+kernel=candidate compiler=16.1.0 MPFR=4.2.2
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=4.130
+$ build/pair.exe
+baseline=build/coremath.dll!cr_erff candidate=build/candidate.dll!fast_erff workers=32 compiler=16.1.0
+nearest    tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x0000
+towardzero tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x6000
+upward     tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x4000
+downward   tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x2000
+$ build/flags.exe full
+mapping mxcsr=0x01 crt=0x10 expected_crt=0x10
+mapping mxcsr=0x04 crt=0x08 expected_crt=0x08
+mapping mxcsr=0x08 crt=0x04 expected_crt=0x04
+mapping mxcsr=0x10 crt=0x02 expected_crt=0x02
+mapping mxcsr=0x20 crt=0x01 expected_crt=0x01
+omp_max_threads=8
+result RN checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RN mask=00 candidate=8388612 baseline=8388612
+hist RN mask=01 candidate=8388606 baseline=8388606
+hist RN mask=20 candidate=4263321658 baseline=4263321658
+hist RN mask=30 candidate=14868420 baseline=14868420
+result RD checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RD mask=00 candidate=8388612 baseline=8388612
+hist RD mask=01 candidate=8388606 baseline=8388606
+hist RD mask=20 candidate=4263321659 baseline=4263321659
+hist RD mask=30 candidate=14868419 baseline=14868419
+result RU checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RU mask=00 candidate=8388612 baseline=8388612
+hist RU mask=01 candidate=8388606 baseline=8388606
+hist RU mask=20 candidate=4263321659 baseline=4263321659
+hist RU mask=30 candidate=14868419 baseline=14868419
+result RZ checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RZ mask=00 candidate=8388612 baseline=8388612
+hist RZ mask=01 candidate=8388606 baseline=8388606
+hist RZ mask=20 candidate=4263321658 baseline=4263321658
+hist RZ mask=30 candidate=14868420 baseline=14868420
+
+$ build/flags.exe probe (NaN cases extracted)
+probe RN x=7f800001 cand=7fc00001/01/crt10 ref=7fc00001/01/crt10
+probe RN x=ff800001 cand=ffc00001/01/crt10 ref=ffc00001/01/crt10
+probe RN x=7fbfffff cand=7fffffff/01/crt10 ref=7fffffff/01/crt10
+probe RN x=ffbfffff cand=ffffffff/01/crt10 ref=ffffffff/01/crt10
+probe RN x=7fc00001 cand=7fc00001/00/crt00 ref=7fc00001/00/crt00
+probe RN x=ffc00001 cand=ffc00001/00/crt00 ref=ffc00001/00/crt00
+probe RN x=7fffffff cand=7fffffff/00/crt00 ref=7fffffff/00/crt00
+probe RN x=ffffffff cand=ffffffff/00/crt00 ref=ffffffff/00/crt00
+probe RD x=7f800001 cand=7fc00001/01/crt10 ref=7fc00001/01/crt10
+probe RD x=ff800001 cand=ffc00001/01/crt10 ref=ffc00001/01/crt10
+probe RD x=7fbfffff cand=7fffffff/01/crt10 ref=7fffffff/01/crt10
+probe RD x=ffbfffff cand=ffffffff/01/crt10 ref=ffffffff/01/crt10
+probe RD x=7fc00001 cand=7fc00001/00/crt00 ref=7fc00001/00/crt00
+probe RD x=ffc00001 cand=ffc00001/00/crt00 ref=ffc00001/00/crt00
+probe RD x=7fffffff cand=7fffffff/00/crt00 ref=7fffffff/00/crt00
+probe RD x=ffffffff cand=ffffffff/00/crt00 ref=ffffffff/00/crt00
+probe RU x=7f800001 cand=7fc00001/01/crt10 ref=7fc00001/01/crt10
+probe RU x=ff800001 cand=ffc00001/01/crt10 ref=ffc00001/01/crt10
+probe RU x=7fbfffff cand=7fffffff/01/crt10 ref=7fffffff/01/crt10
+probe RU x=ffbfffff cand=ffffffff/01/crt10 ref=ffffffff/01/crt10
+probe RU x=7fc00001 cand=7fc00001/00/crt00 ref=7fc00001/00/crt00
+probe RU x=ffc00001 cand=ffc00001/00/crt00 ref=ffc00001/00/crt00
+probe RU x=7fffffff cand=7fffffff/00/crt00 ref=7fffffff/00/crt00
+probe RU x=ffffffff cand=ffffffff/00/crt00 ref=ffffffff/00/crt00
+probe RZ x=7f800001 cand=7fc00001/01/crt10 ref=7fc00001/01/crt10
+probe RZ x=ff800001 cand=ffc00001/01/crt10 ref=ffc00001/01/crt10
+probe RZ x=7fbfffff cand=7fffffff/01/crt10 ref=7fffffff/01/crt10
+probe RZ x=ffbfffff cand=ffffffff/01/crt10 ref=ffffffff/01/crt10
+probe RZ x=7fc00001 cand=7fc00001/00/crt00 ref=7fc00001/00/crt00
+probe RZ x=ffc00001 cand=ffc00001/00/crt00 ref=ffc00001/00/crt00
+probe RZ x=7fffffff cand=7fffffff/00/crt00 ref=7fffffff/00/crt00
+probe RZ x=ffffffff cand=ffffffff/00/crt00 ref=ffffffff/00/crt00
+
+[stock]
+Kernel and locked verifier flags: -O3 -fno-fast-math -mfma
+Independent pair and exception harness flags: -O3 -fno-fast-math -mfma -frounding-math
+OMP_NUM_THREADS=8 for flags.c. Oracle and pair use all available logical CPUs.
+$ build/verify_erff.exe baseline
+kernel=baseline compiler=16.1.0 MPFR=4.2.2
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=4.921
+$ build/verify_erff.exe candidate
+kernel=candidate compiler=16.1.0 MPFR=4.2.2
+nearest    tested=4294967296 errors=0
+towardzero tested=4294967296 errors=0
+upward     tested=4294967296 errors=0
+downward   tested=4294967296 errors=0
+FULL magnitudes=[0x00000000,0x80000000) workers=32 mpfr_fallbacks=188 elapsed_s=4.457
+$ build/pair.exe
+baseline=build/coremath.dll!cr_erff candidate=build/candidate.dll!fast_erff workers=32 compiler=16.1.0
+nearest    tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x0000
+towardzero tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x6000
+upward     tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x4000
+downward   tested=4294967296 mismatches=0 ftz=0 daz=0 mxcsr_round=0x2000
+$ build/flags.exe full
+mapping mxcsr=0x01 crt=0x10 expected_crt=0x10
+mapping mxcsr=0x04 crt=0x08 expected_crt=0x08
+mapping mxcsr=0x08 crt=0x04 expected_crt=0x04
+mapping mxcsr=0x10 crt=0x02 expected_crt=0x02
+mapping mxcsr=0x20 crt=0x01 expected_crt=0x01
+omp_max_threads=8
+result RN checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RN mask=00 candidate=8388612 baseline=8388612
+hist RN mask=01 candidate=8388606 baseline=8388606
+hist RN mask=20 candidate=4263321658 baseline=4263321658
+hist RN mask=30 candidate=14868420 baseline=14868420
+result RD checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RD mask=00 candidate=8388612 baseline=8388612
+hist RD mask=01 candidate=8388606 baseline=8388606
+hist RD mask=20 candidate=4263321659 baseline=4263321659
+hist RD mask=30 candidate=14868419 baseline=14868419
+result RU checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RU mask=00 candidate=8388612 baseline=8388612
+hist RU mask=01 candidate=8388606 baseline=8388606
+hist RU mask=20 candidate=4263321659 baseline=4263321659
+hist RU mask=30 candidate=14868419 baseline=14868419
+result RZ checked=4294967296 flags_diff=0 values_diff=0 invalid_diff=0 underflow_diff=0 inexact_diff=0 cand_invalid_or_inexact_wrong=0 ref_invalid_or_inexact_wrong=0
+hist RZ mask=00 candidate=8388612 baseline=8388612
+hist RZ mask=01 candidate=8388606 baseline=8388606
+hist RZ mask=20 candidate=4263321658 baseline=4263321658
+hist RZ mask=30 candidate=14868420 baseline=14868420
+
+$ build/flags.exe probe (NaN cases extracted)
+probe RN x=7f800001 cand=7fc00001/01/crt10 ref=7fc00001/01/crt10
+probe RN x=ff800001 cand=ffc00001/01/crt10 ref=ffc00001/01/crt10
+probe RN x=7fbfffff cand=7fffffff/01/crt10 ref=7fffffff/01/crt10
+probe RN x=ffbfffff cand=ffffffff/01/crt10 ref=ffffffff/01/crt10
+probe RN x=7fc00001 cand=7fc00001/00/crt00 ref=7fc00001/00/crt00
+probe RN x=ffc00001 cand=ffc00001/00/crt00 ref=ffc00001/00/crt00
+probe RN x=7fffffff cand=7fffffff/00/crt00 ref=7fffffff/00/crt00
+probe RN x=ffffffff cand=ffffffff/00/crt00 ref=ffffffff/00/crt00
+probe RD x=7f800001 cand=7fc00001/01/crt10 ref=7fc00001/01/crt10
+probe RD x=ff800001 cand=ffc00001/01/crt10 ref=ffc00001/01/crt10
+probe RD x=7fbfffff cand=7fffffff/01/crt10 ref=7fffffff/01/crt10
+probe RD x=ffbfffff cand=ffffffff/01/crt10 ref=ffffffff/01/crt10
+probe RD x=7fc00001 cand=7fc00001/00/crt00 ref=7fc00001/00/crt00
+probe RD x=ffc00001 cand=ffc00001/00/crt00 ref=ffc00001/00/crt00
+probe RD x=7fffffff cand=7fffffff/00/crt00 ref=7fffffff/00/crt00
+probe RD x=ffffffff cand=ffffffff/00/crt00 ref=ffffffff/00/crt00
+probe RU x=7f800001 cand=7fc00001/01/crt10 ref=7fc00001/01/crt10
+probe RU x=ff800001 cand=ffc00001/01/crt10 ref=ffc00001/01/crt10
+probe RU x=7fbfffff cand=7fffffff/01/crt10 ref=7fffffff/01/crt10
+probe RU x=ffbfffff cand=ffffffff/01/crt10 ref=ffffffff/01/crt10
+probe RU x=7fc00001 cand=7fc00001/00/crt00 ref=7fc00001/00/crt00
+probe RU x=ffc00001 cand=ffc00001/00/crt00 ref=ffc00001/00/crt00
+probe RU x=7fffffff cand=7fffffff/00/crt00 ref=7fffffff/00/crt00
+probe RU x=ffffffff cand=ffffffff/00/crt00 ref=ffffffff/00/crt00
+probe RZ x=7f800001 cand=7fc00001/01/crt10 ref=7fc00001/01/crt10
+probe RZ x=ff800001 cand=ffc00001/01/crt10 ref=ffc00001/01/crt10
+probe RZ x=7fbfffff cand=7fffffff/01/crt10 ref=7fffffff/01/crt10
+probe RZ x=ffbfffff cand=ffffffff/01/crt10 ref=ffffffff/01/crt10
+probe RZ x=7fc00001 cand=7fc00001/00/crt00 ref=7fc00001/00/crt00
+probe RZ x=ffc00001 cand=ffc00001/00/crt00 ref=ffc00001/00/crt00
+probe RZ x=7fffffff cand=7fffffff/00/crt00 ref=7fffffff/00/crt00
+probe RZ x=ffffffff cand=ffffffff/00/crt00 ref=ffffffff/00/crt00
+
+Per build and per rounding mode, 8,388,606 signaling NaN encodings (both signs, every nonzero signaling payload) quieted with payload and sign preserved, and raised invalid. The exhaustive bit oracle checks quieting; the flags scan independently checks invalid and inexact on each input.
+
+Default-errno smoke checks, with both signs and errno initialized to 0, EDOM or ERANGE before each separate candidate/baseline call.
+[strict]
+magnitude bits: 00000000 00000001 00716fe1 00716fe2 00716fe3 007fffff 00800000 327fffff 32800000 3f000000 3f800000 40000000 407fffff 40800000 40800001 7f7fffff 7f800000 7f800001 7fbfffff 7fc00000 7fffffff
+default errno RN signed_inputs_x_sentinels=126 candidate_or_baseline_wrong=0
+default errno RD signed_inputs_x_sentinels=126 candidate_or_baseline_wrong=0
+default errno RU signed_inputs_x_sentinels=126 candidate_or_baseline_wrong=0
+default errno RZ signed_inputs_x_sentinels=126 candidate_or_baseline_wrong=0
+[stock]
+magnitude bits: 00000000 00000001 00716fe1 00716fe2 00716fe3 007fffff 00800000 327fffff 32800000 3f000000 3f800000 40000000 407fffff 40800000 40800001 7f7fffff 7f800000 7f800001 7fbfffff 7fc00000 7fffffff
+default errno RN signed_inputs_x_sentinels=126 candidate_or_baseline_wrong=0
+default errno RD signed_inputs_x_sentinels=126 candidate_or_baseline_wrong=0
+default errno RU signed_inputs_x_sentinels=126 candidate_or_baseline_wrong=0
+default errno RZ signed_inputs_x_sentinels=126 candidate_or_baseline_wrong=0

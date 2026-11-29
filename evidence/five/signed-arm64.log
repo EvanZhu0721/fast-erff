@@ -1,0 +1,76 @@
+ARM Neoverse-N2 Linux, native AArch64. Reference 89eeb28:fast_erff.c.
+Candidate: apply evidence/five/signed-saturation.patch to 89eeb28.
+GitHub Actions https://github.com/EvanZhu0721/fast-erff/actions/runs/46267446655
+Benchmarks use contraction on; exhaustive comparisons use contraction off and CORE_MATH_SUPPORT_ERRNO.
+
+mode=RN shard=0/1 range=[0,4294967296) max_threads=4 outward_probe=n/a
+boundary mode=RN x=00716fe2 fast=00800000/18/34 core=00800000/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RN x=80716fe2 fast=80800000/18/34 core=80800000/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RN shard=0/1 checked=4294967296 bits_diff=0 flags_diff=0 errno_diff=0 allowed_core_uf=0 candidate_wrong=0 baseline_unexpected=0 errors=0
+mode=RZ shard=0/1 range=[0,4294967296) max_threads=4 outward_probe=n/a
+boundary mode=RZ x=00716fe2 fast=007fffff/18/34 core=007fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RZ x=80716fe2 fast=807fffff/18/34 core=807fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RZ shard=0/1 checked=4294967296 bits_diff=0 flags_diff=0 errno_diff=0 allowed_core_uf=0 candidate_wrong=0 baseline_unexpected=0 errors=0
+mode=RU shard=0/1 range=[0,4294967296) max_threads=4 outward_probe=underflow
+boundary mode=RU x=00716fe2 fast=00800000/10/33 core=00800000/18/33 expected_flags=10 expected_errno=33 allowed_core_uf=1
+boundary mode=RU x=80716fe2 fast=807fffff/18/34 core=807fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+result mode=RU shard=0/1 checked=4294967296 bits_diff=0 flags_diff=1 errno_diff=0 allowed_core_uf=1 candidate_wrong=0 baseline_unexpected=0 errors=0
+mode=RD shard=0/1 range=[0,4294967296) max_threads=4 outward_probe=underflow
+boundary mode=RD x=00716fe2 fast=007fffff/18/34 core=007fffff/18/34 expected_flags=18 expected_errno=34 allowed_core_uf=0
+boundary mode=RD x=80716fe2 fast=80800000/10/33 core=80800000/18/33 expected_flags=10 expected_errno=33 allowed_core_uf=1
+result mode=RD shard=0/1 checked=4294967296 bits_diff=0 flags_diff=1 errno_diff=0 allowed_core_uf=1 candidate_wrong=0 baseline_unexpected=0 errors=0
+
+contraction=on
+upstream MPFR sample mode=0 calls=66750 passed
+upstream MPFR sample mode=1 calls=66750 passed
+upstream MPFR sample mode=2 calls=66750 passed
+upstream MPFR sample mode=3 calls=66750 passed
+contraction=off
+upstream MPFR sample mode=0 calls=66750 passed
+upstream MPFR sample mode=1 calls=66750 passed
+upstream MPFR sample mode=2 calls=66750 passed
+upstream MPFR sample mode=3 calls=66750 passed
+
+Six rounds against 89eeb28 in the same executable, 21 alternating pairs per row.
+core_latency six_round_median=0.9844 round_median_range=[0.9787,0.9858]
+core_throughput six_round_median=1.0123 round_median_range=[1.0090,1.0155]
+all_exp_latency six_round_median=1.1520 round_median_range=[1.1276,1.2085]
+all_exp_throughput six_round_median=1.0383 round_median_range=[1.0202,1.0876]
+all_four_5x=0/6
+
+round=1 baseline=current candidate=signed-saturation
+bench clock=CLOCK_MONOTONIC unit=ns/call mode=RN pinned_cpu=0 inputs=4080 laps=32 alternating_pairs=21
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.0625 candidate_ns=10.2176 speedup=0.9858 p10=0.9801 p90=0.9884
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6716 candidate_ns=3.6235 speedup=1.0136 p10=1.0074 p90=1.0179
+bench distribution=all-finite-exp metric=latency baseline_ns=6.0107 candidate_ns=5.1680 speedup=1.1276 p10=1.0918 p90=1.2513
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.5324 candidate_ns=3.3919 speedup=1.0876 p10=0.9781 p90=1.1022
+round=2 baseline=current candidate=signed-saturation
+bench clock=CLOCK_MONOTONIC unit=ns/call mode=RN pinned_cpu=0 inputs=4080 laps=32 alternating_pairs=21
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.0504 candidate_ns=10.2624 speedup=0.9787 p10=0.9765 p90=0.9826
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6789 candidate_ns=3.6314 speedup=1.0105 p10=1.0087 p90=1.0204
+bench distribution=all-finite-exp metric=latency baseline_ns=5.9669 candidate_ns=5.1032 speedup=1.1612 p10=1.1018 p90=1.2585
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.5661 candidate_ns=3.3792 speedup=1.0284 p10=0.9786 p90=1.1077
+round=3 baseline=current candidate=signed-saturation
+bench clock=CLOCK_MONOTONIC unit=ns/call mode=RN pinned_cpu=0 inputs=4080 laps=32 alternating_pairs=21
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.0616 candidate_ns=10.2335 speedup=0.9846 p10=0.9781 p90=0.9898
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6852 candidate_ns=3.6333 speedup=1.0155 p10=1.0076 p90=1.0200
+bench distribution=all-finite-exp metric=latency baseline_ns=6.0259 candidate_ns=5.0723 speedup=1.1535 p10=1.1087 p90=1.2550
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.5099 candidate_ns=3.3881 speedup=1.0462 p10=0.9677 p90=1.0986
+round=4 baseline=current candidate=signed-saturation
+bench clock=CLOCK_MONOTONIC unit=ns/call mode=RN pinned_cpu=0 inputs=4080 laps=32 alternating_pairs=21
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.0619 candidate_ns=10.2396 speedup=0.9832 p10=0.9808 p90=0.9887
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6816 candidate_ns=3.6335 speedup=1.0133 p10=1.0074 p90=1.0189
+bench distribution=all-finite-exp metric=latency baseline_ns=6.0148 candidate_ns=5.1555 speedup=1.1504 p10=1.0996 p90=1.2448
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.5650 candidate_ns=3.3757 speedup=1.0387 p10=0.9853 p90=1.1112
+round=5 baseline=current candidate=signed-saturation
+bench clock=CLOCK_MONOTONIC unit=ns/call mode=RN pinned_cpu=0 inputs=4080 laps=32 alternating_pairs=21
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.0656 candidate_ns=10.2214 speedup=0.9852 p10=0.9800 p90=0.9895
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6706 candidate_ns=3.6300 speedup=1.0112 p10=1.0077 p90=1.0185
+bench distribution=all-finite-exp metric=latency baseline_ns=6.0101 candidate_ns=5.1153 speedup=1.1382 p10=1.1041 p90=1.2489
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.5486 candidate_ns=3.3733 speedup=1.0378 p10=0.9860 p90=1.1137
+round=6 baseline=current candidate=signed-saturation
+bench clock=CLOCK_MONOTONIC unit=ns/call mode=RN pinned_cpu=0 inputs=4080 laps=32 alternating_pairs=21
+bench distribution=uniform[-4,4) metric=latency baseline_ns=10.0557 candidate_ns=10.2217 speedup=0.9842 p10=0.9796 p90=0.9902
+bench distribution=uniform[-4,4) metric=throughput baseline_ns=3.6786 candidate_ns=3.6360 speedup=1.0090 p10=0.9978 p90=1.0208
+bench distribution=all-finite-exp metric=latency baseline_ns=6.0091 candidate_ns=5.1032 speedup=1.2085 p10=1.1210 p90=1.2575
+bench distribution=all-finite-exp metric=throughput baseline_ns=3.5460 candidate_ns=3.4162 speedup=1.0202 p10=0.9823 p90=1.1106
