@@ -1,0 +1,63 @@
+GitHub Actions https://github.com/EvanZhu0721/fast-erff/actions/runs/46266391833
+Code commit c5a7ddc. The scalar kernel is unchanged from 89eeb28.
+Native ubuntu-24.04-arm. All distributions and indirect calls use the existing native benchmark settings.
+Raw timings for 1,008 pairs are in the call-controls artifact for this run.
+Group medians over the six round medians. A fivefold target equals current_ns / 5.
+
+identity uniform[-4,4) latency current_ns=10.0502 control_ns=1.7656 target_ns=2.0100 current_over_control=5.6895
+zero uniform[-4,4) latency current_ns=10.0491 control_ns=1.7656 target_ns=2.0098 current_over_control=5.6885
+identity uniform[-4,4) throughput current_ns=3.6820 control_ns=1.7656 target_ns=0.7364 current_over_control=2.0832
+zero uniform[-4,4) throughput current_ns=3.6809 control_ns=1.7656 target_ns=0.7362 current_over_control=2.0828
+identity all-finite-exp latency current_ns=5.4330 control_ns=1.7656 target_ns=1.0866 current_over_control=3.0753
+zero all-finite-exp latency current_ns=5.4195 control_ns=1.7656 target_ns=1.0839 current_over_control=3.0689
+identity all-finite-exp throughput current_ns=3.1085 control_ns=1.7656 target_ns=0.6217 current_over_control=1.7587
+zero all-finite-exp throughput current_ns=3.1057 control_ns=1.7656 target_ns=0.6211 current_over_control=1.7572
+
+median round=1 control=identity distribution=uniform[-4,4) metric=latency current_ns=10.059949 control_ns=1.765579 current_over_control=5.696698
+median round=1 control=zero distribution=uniform[-4,4) metric=latency current_ns=10.052589 control_ns=1.765579 current_over_control=5.689975
+median round=1 control=identity distribution=uniform[-4,4) metric=throughput current_ns=3.680607 control_ns=1.765640 current_over_control=2.084573
+median round=1 control=zero distribution=uniform[-4,4) metric=throughput current_ns=3.683058 control_ns=1.765640 current_over_control=2.084078
+median round=1 control=identity distribution=all-finite-exp metric=latency current_ns=5.461443 control_ns=1.765579 current_over_control=3.093044
+median round=1 control=zero distribution=all-finite-exp metric=latency current_ns=5.416161 control_ns=1.765579 current_over_control=3.067662
+median round=1 control=identity distribution=all-finite-exp metric=throughput current_ns=3.112745 control_ns=1.765640 current_over_control=1.762955
+median round=1 control=zero distribution=all-finite-exp metric=throughput current_ns=3.097733 control_ns=1.765648 current_over_control=1.754029
+median round=2 control=zero distribution=uniform[-4,4) metric=latency current_ns=10.046523 control_ns=1.765587 current_over_control=5.688021
+median round=2 control=identity distribution=uniform[-4,4) metric=latency current_ns=9.996775 control_ns=1.765579 current_over_control=5.639202
+median round=2 control=zero distribution=uniform[-4,4) metric=throughput current_ns=3.682805 control_ns=1.765648 current_over_control=2.085737
+median round=2 control=identity distribution=uniform[-4,4) metric=throughput current_ns=3.685141 control_ns=1.765648 current_over_control=2.087141
+median round=2 control=zero distribution=all-finite-exp metric=latency current_ns=5.452681 control_ns=1.765579 current_over_control=3.088432
+median round=2 control=identity distribution=all-finite-exp metric=latency current_ns=5.413404 control_ns=1.765579 current_over_control=3.066065
+median round=2 control=zero distribution=all-finite-exp metric=throughput current_ns=3.120466 control_ns=1.765648 current_over_control=1.766742
+median round=2 control=identity distribution=all-finite-exp metric=throughput current_ns=3.120711 control_ns=1.765702 current_over_control=1.765871
+median round=3 control=identity distribution=uniform[-4,4) metric=latency current_ns=10.066192 control_ns=1.765587 current_over_control=5.696674
+median round=3 control=zero distribution=uniform[-4,4) metric=latency current_ns=10.068160 control_ns=1.766069 current_over_control=5.691177
+median round=3 control=identity distribution=uniform[-4,4) metric=throughput current_ns=3.683295 control_ns=1.765702 current_over_control=2.079226
+median round=3 control=zero distribution=uniform[-4,4) metric=throughput current_ns=3.678025 control_ns=1.765648 current_over_control=2.079386
+median round=3 control=identity distribution=all-finite-exp metric=latency current_ns=5.444102 control_ns=1.765587 current_over_control=3.079600
+median round=3 control=zero distribution=all-finite-exp metric=latency current_ns=5.420458 control_ns=1.765579 current_over_control=3.070074
+median round=3 control=identity distribution=all-finite-exp metric=throughput current_ns=3.112929 control_ns=1.765648 current_over_control=1.762122
+median round=3 control=zero distribution=all-finite-exp metric=throughput current_ns=3.068199 control_ns=1.765648 current_over_control=1.735430
+median round=4 control=zero distribution=uniform[-4,4) metric=latency current_ns=10.051608 control_ns=1.765587 current_over_control=5.688919
+median round=4 control=identity distribution=uniform[-4,4) metric=latency current_ns=10.051248 control_ns=1.765579 current_over_control=5.693088
+median round=4 control=zero distribution=uniform[-4,4) metric=throughput current_ns=3.681526 control_ns=1.765640 current_over_control=2.081832
+median round=4 control=identity distribution=uniform[-4,4) metric=throughput current_ns=3.676134 control_ns=1.765648 current_over_control=2.081888
+median round=4 control=zero distribution=all-finite-exp metric=latency current_ns=5.458624 control_ns=1.765579 current_over_control=3.091677
+median round=4 control=identity distribution=all-finite-exp metric=latency current_ns=5.421921 control_ns=1.765525 current_over_control=3.071009
+median round=4 control=zero distribution=all-finite-exp metric=throughput current_ns=3.126103 control_ns=1.765640 current_over_control=1.769966
+median round=4 control=identity distribution=all-finite-exp metric=throughput current_ns=3.101532 control_ns=1.765648 current_over_control=1.755286
+median round=5 control=identity distribution=uniform[-4,4) metric=latency current_ns=10.049226 control_ns=1.765587 current_over_control=5.685910
+median round=5 control=zero distribution=uniform[-4,4) metric=latency current_ns=9.965411 control_ns=1.765579 current_over_control=5.640705
+median round=5 control=identity distribution=uniform[-4,4) metric=throughput current_ns=3.671599 control_ns=1.765648 current_over_control=2.079181
+median round=5 control=zero distribution=uniform[-4,4) metric=throughput current_ns=3.680178 control_ns=1.765648 current_over_control=2.081443
+median round=5 control=identity distribution=all-finite-exp metric=latency current_ns=5.447227 control_ns=1.765579 current_over_control=3.082598
+median round=5 control=zero distribution=all-finite-exp metric=latency current_ns=5.418551 control_ns=1.765587 current_over_control=3.063879
+median round=5 control=identity distribution=all-finite-exp metric=throughput current_ns=3.104228 control_ns=1.766131 current_over_control=1.750530
+median round=5 control=zero distribution=all-finite-exp metric=throughput current_ns=3.088725 control_ns=1.765648 current_over_control=1.749405
+median round=6 control=zero distribution=uniform[-4,4) metric=latency current_ns=10.040640 control_ns=1.765587 current_over_control=5.678720
+median round=6 control=identity distribution=uniform[-4,4) metric=latency current_ns=10.026371 control_ns=1.765587 current_over_control=5.666642
+median round=6 control=zero distribution=uniform[-4,4) metric=throughput current_ns=3.679067 control_ns=1.765648 current_over_control=2.083692
+median round=6 control=identity distribution=uniform[-4,4) metric=throughput current_ns=3.687347 control_ns=1.765648 current_over_control=2.088391
+median round=6 control=zero distribution=all-finite-exp metric=latency current_ns=5.401639 control_ns=1.765579 current_over_control=3.059402
+median round=6 control=identity distribution=all-finite-exp metric=latency current_ns=5.402014 control_ns=1.765579 current_over_control=3.059628
+median round=6 control=zero distribution=all-finite-exp metric=throughput current_ns=3.113725 control_ns=1.765648 current_over_control=1.760414
+median round=6 control=identity distribution=all-finite-exp metric=throughput current_ns=3.071752 control_ns=1.765648 current_over_control=1.738906
